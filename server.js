@@ -2,6 +2,7 @@
 // Le site ne parle pas à Discord : il lit ce que le bot a mis dans Supabase,
 // et dépose ses demandes (enregistrer, publier…) dans la table tartifella_actions que le bot exécute.
 import crypto from "crypto";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
@@ -125,8 +126,10 @@ app.post("/api/guild/:id/action", wrap(async (req, res) => {
 }));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Introuvable." }));
-app.use(express.static(path.join(DIR, "public"), { index: "index.html", maxAge: 0 }));
-app.get("*", (_req, res) => res.sendFile(path.join(DIR, "public", "index.html")));
+// La page du site : public/index.html, ou index.html à côté de server.js
+const PAGE = [path.join(DIR, "public", "index.html"), path.join(DIR, "index.html")].find((f) => fs.existsSync(f));
+if (!PAGE) console.error("❌ index.html introuvable : envoie le fichier index.html sur GitHub (à côté de server.js ou dans un dossier public).");
+app.get("*", (_req, res) => (PAGE ? res.sendFile(PAGE) : res.status(500).type("text").send("index.html manquant dans le dépôt GitHub.")));
 
 const PORT = Number(env("PORT")) || 5173;
 app.listen(PORT, () => console.log(`🧀 Site de gestion Tartifella : http://localhost:${PORT}`));
