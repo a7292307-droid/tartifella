@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gestion — Tartifella</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧀</text></svg>">
+<style>
+:root{--bg:#060b1a;--side:#0a1228;--card:#0f1a38;--line:#1f2f5e;--txt:#e7eeff;--mut:#8ea2d0;--acc:#3b82f6;--acc2:#60a5fa;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:14px}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,#14306f66,transparent),radial-gradient(800px 500px at -10% 110%,#0f2a6b44,transparent),var(--bg);background-attachment:fixed;color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
+.hidden{display:none!important}
+a{color:var(--acc2)}
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(180deg,#0b1430,#08102a);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 4px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);display:grid;place-items:center;font-size:23px;overflow:hidden;flex:none;box-shadow:0 6px 18px #1d4ed855}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand b{display:block;font-size:16px;line-height:1.2}.brand small{color:var(--mut);font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5f74a6;margin:10px 12px 4px}
+nav button{all:unset;cursor:pointer;padding:8px 12px;border-radius:10px;color:var(--mut);display:flex;gap:10px;align-items:center;transition:.12s}
+nav button:hover{background:#13214a;color:var(--txt)}
+nav button.on{background:linear-gradient(90deg,#1d4ed8,#2563eb);color:#fff;box-shadow:0 6px 20px #1d4ed855}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+main{padding:28px clamp(16px,3vw,40px) 90px;max-width:1240px;width:100%}
+h1{font-size:25px;margin:0 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);margin:0 0 22px}
+h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+h2+p.muted{margin:0 0 14px}
+.card{background:linear-gradient(180deg,#0f1a38,#0c1631);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.card>h2:only-child{margin:0}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.sticky{position:sticky;top:16px}
+@media(max-width:1050px){.split{grid-template-columns:1fr}.sticky{position:static}.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}nav .sec{display:none}.g2,.g3,.g4{grid-template-columns:1fr}.side-foot{margin-top:0}}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px;min-width:0}
+label.f small{font-weight:400;color:var(--mut)}
+input,select,textarea{width:100%;background:#0a1430;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 12px;font:inherit;outline:none;transition:border .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #3b82f633}
+input[type=number]{max-width:100%}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;transition:.15s;white-space:nowrap}
+.btn:hover{background:#2563eb}.btn.ghost{background:#16244d;color:var(--txt)}.btn.ghost:hover{background:#1d2f63}
+.btn.bad{background:#7f1d1d}.btn.bad:hover{background:#991b1b}.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.busy{opacity:.55;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.actions .muted{margin-right:auto}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;user-select:none}
+.switch input{display:none}
+.switch i{width:40px;height:22px;border-radius:20px;background:#24345f;position:relative;transition:.2s;flex:none}
+.switch i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:var(--acc)}.switch input:checked+i:after{left:21px}
+.switch small{display:block;font-weight:400;color:var(--mut)}
+.stat{padding:18px;margin:0}.stat .n{font-size:30px;font-weight:800;line-height:1.1}.stat .l{color:var(--mut)}.stat .i{float:right;font-size:24px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#16244d;border:1px solid var(--line);padding:3px 4px 3px 10px;border-radius:20px;font-size:13px;font-weight:500}
+.chip button{all:unset;cursor:pointer;color:var(--mut);padding:0 5px;border-radius:50%}.chip button:hover{color:#fff;background:#2b3c70}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto}
+.muted{color:var(--mut)}.ok{color:var(--ok)}.bad-t{color:#fca5a5}
+.bar{height:8px;background:#1a2752;border-radius:8px;overflow:hidden;min-width:90px}.bar>span{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:8px}
+.bar.full>span{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.av{width:28px;height:28px;border-radius:50%;vertical-align:middle;object-fit:cover;background:#1e3a8a;flex:none}
+.who{display:flex;align-items:center;gap:9px;min-width:150px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#16244d;white-space:nowrap}
+.pill.on{background:#14532d;color:#86efac}.pill.off{background:#3f1d1d;color:#fca5a5}
+.check{padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
+.check li{list-style:none;padding:6px 0;display:flex;gap:10px;align-items:center;border-bottom:1px dashed #1a2850}
+.check li a{margin-left:auto;font-size:12px;cursor:pointer;white-space:nowrap}
+@media(max-width:760px){.check{grid-template-columns:1fr}}
+.vars code{background:#16244d;padding:2px 7px;border-radius:6px;cursor:pointer;margin:2px;display:inline-block;font-size:12px}.vars code:hover{background:#1d4ed8}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.list-row{display:grid;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1532;margin-bottom:10px}
+.catrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto}
+.itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 110px minmax(0,1.5fr) auto}
+@media(max-width:1050px){.catrow,.itemrow{grid-template-columns:1fr 1fr}}
+.tools{display:flex;gap:4px}
+.icon{all:unset;cursor:pointer;width:32px;height:36px;display:grid;place-items:center;border-radius:8px;background:#16244d}.icon:hover{background:#1d2f63}.icon.del:hover{background:#7f1d1d}
+.statusbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.statusbtns{grid-template-columns:1fr 1fr}}
+.statusbtns button{all:unset;cursor:pointer;text-align:center;padding:12px 6px;border-radius:12px;background:#0a1430;border:1px solid var(--line);font-weight:600}
+.statusbtns button span{display:block;font-size:22px}
+.statusbtns button.on{border-color:var(--acc);background:#1d4ed833;box-shadow:0 0 0 3px #3b82f622}
+.preview-img{max-width:100%;border-radius:10px;margin-top:12px;border:1px solid var(--line);display:block}
+.empty{color:var(--mut);text-align:center;padding:20px}
+.note{background:#0b1a3f;border:1px solid #1e3a8a;border-radius:10px;padding:10px 14px;color:#bcd0ff;font-size:13px}
+.note.warn{background:#2a1d06;border-color:#78350f;color:#fcd34d}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+/* Discord preview */
+.dc{background:#313338;border-radius:12px;padding:16px;color:#dbdee1;font-size:14px;line-height:1.375;font-family:"gg sans","Segoe UI",system-ui,sans-serif;overflow:hidden}
+.dc .msghead{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.dc .msghead img,.dc .msghead .ph{width:40px;height:40px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#1d4ed8,#60a5fa)}
+.dc .msghead b{color:#fff}.dc .tag{background:#5865f2;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:600}.dc .msghead small{color:#949ba4;margin-left:6px}
+.dc .content{margin:2px 0 6px 50px}
+.mention{background:#5865f24d;color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500}
+.emb{margin-left:50px;background:#2b2d31;border-left:4px solid #3b83f6;border-radius:4px;padding:8px 16px 16px 12px;max-width:520px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px}
+.emb .au{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;margin:8px 0 0;color:#fff}
+.emb .ti{color:#fff;font-weight:700;font-size:16px;margin:8px 0 0}
+.emb .de{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+.emb .q{border-left:4px solid #4e5058;padding-left:10px;margin:1px 0}
+.emb .h3{font-weight:700;font-size:16px;color:#fff;margin:6px 0 2px}
+.emb code{background:#1e1f22;padding:1px 4px;border-radius:3px;font-size:13px}
+.emb .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:8px;grid-column:1/-1}
+.emb .fd{grid-column:1/-1}.emb .fn{font-weight:700;color:#fff;font-size:14px;margin-bottom:2px}
+.emb .im{grid-column:1/-1;margin-top:16px}.emb .im img{max-width:100%;border-radius:4px;display:block}
+.emb .th{padding-top:8px}.emb .th img{width:80px;height:80px;border-radius:4px;object-fit:cover}
+.emb .ft{grid-column:1/-1;font-size:12px;color:#b5bac1;margin-top:8px;display:flex;gap:8px;align-items:center}
+.emb .ft img,.emb .au img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.bnr{aspect-ratio:3/1;border-radius:4px;background:linear-gradient(135deg,#060f2b,#132f7a 55%,#2563eb);background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:center;padding:0 7%;color:#fff;position:relative;overflow:hidden}
+.bnr:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1d4ed8,#60a5fa,#1d4ed8)}
+.bnr small{display:inline-block;align-self:flex-start;border:1px solid #93c5fdcc;background:#3b82f666;border-radius:20px;padding:1px 9px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.bnr b{font-size:clamp(15px,2.2vw,24px);font-weight:900;text-transform:uppercase;line-height:1.05;max-width:60%;text-shadow:0 2px 10px #000a}
+.bnr span{font-size:12px;color:#dbeafe;margin-top:4px;max-width:60%}
+.bnr.center small{align-self:center}.bnr.center{align-items:center;text-align:center;aspect-ratio:22/9}.bnr.center b,.bnr.center span{max-width:90%}
+.bnr .avph{width:62px;height:62px;border-radius:50%;background:#1e3a8a;border:3px solid #fff;box-shadow:0 0 0 4px #3b82f6,0 0 30px #3b82f6;margin-bottom:8px}
+.dbtns{display:flex;gap:8px;margin:8px 0 0 50px;flex-wrap:wrap}.dbtn{background:#5865f2;color:#fff;border-radius:4px;padding:6px 14px;font-size:13px;font-weight:500}.dbtn.g{background:#4e5058}
+.selmock{background:#1e1f22;border-radius:4px;padding:10px 12px;color:#949ba4;margin:8px 0 0 50px;font-size:14px;max-width:520px;display:flex;justify-content:space-between}
+.react{margin:6px 0 0 50px;display:flex;gap:6px}.react span{background:#2b2d31;border:1px solid #3f4147;border-radius:8px;padding:2px 8px;font-size:13px}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .box{width:min(400px,100%);text-align:center}
+.login .logo{width:72px;height:72px;font-size:38px;margin:0 auto 14px;border-radius:20px}
+.login form{display:flex;flex-direction:column;gap:12px;margin-top:22px;text-align:left}
+#lerr{color:#fca5a5;min-height:20px;font-size:13px}
+#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:#0f1a38;border:1px solid var(--line);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px #0009;max-width:400px;animation:tin .2s}
+.toast.err{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
+.toast a{margin-left:6px}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <div class="box card">
+    <div class="logo">🧀</div>
+    <h1>Site de gestion</h1>
+    <p class="muted" style="margin:0">Configuration du bot Tartifella</p>
+    <form id="loginForm">
+      <label class="f"><span>Mot de passe</span><input id="pw" type="password" autocomplete="current-password" required></label>
+      <div id="lerr"></div>
+      <button class="btn" type="submit">Se connecter</button>
+      <small class="muted">Le mot de passe se règle dans le fichier <code>.env</code> du bot (<code>PANEL_PASSWORD=</code>).</small>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="logo" id="sideLogo">🧀</div><div><b id="sideName">Tartifella</b><small id="sideSlogan">Site de gestion</small></div></div>
+    <label class="f"><span class="muted" style="font-weight:500">Serveur Discord</span><select id="guildSel"></select></label>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="btn ghost sm" data-a="reload">⟳ Actualiser</button>
+      <button class="btn ghost sm" data-a="logout">Se déconnecter</button>
+    </div>
+  </aside>
+  <main id="main"><div class="loading">Chargement…</div></main>
+</div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const isUrl = (s) => typeof s === "string" && /^https?:\/\/\S+$/i.test(s.trim());
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let TOKEN = null;
+try { TOKEN = localStorage.getItem("tf_token"); } catch {}
+const S = { guilds: [], gid: null, d: null, page: "dashboard", edit: {}, multi: {}, live: null };
+
+/* ---------------- utilitaires ---------------- */
+function toast(msg, kind = "", url = null) {
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.textContent = msg;
+  if (url) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Voir sur Discord ↗"; t.append(a); }
+  $("#toasts").append(t);
+  setTimeout(() => t.remove(), kind === "err" ? 8000 : 5000);
+}
+async function api(method, path, body) {
+  const OFF = "Impossible de joindre le bot : vérifie qu'il est allumé et l'adresse dans netlify.toml.";
+  let r;
+  try { r = await fetch(path, { method, headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  catch { throw new Error(OFF); }
+  let j = null;
+  try { j = await r.json(); } catch {}
+  if (!j) { if (r.status === 401) { showLogin(); } throw new Error(OFF + " (code " + r.status + ")"); }
+  if (r.status === 401) { showLogin(); throw new Error(j.error || "Session expirée, reconnecte-toi."); }
+  if (!r.ok) throw new Error(j.error || "Erreur " + r.status);
+  return j;
+}
+const C = () => S.d.config;
+const chById = (id) => S.d.channels.find((c) => c.id === id);
+const roleById = (id) => S.d.roles.find((r) => r.id === id);
+const memById = (id) => S.d.members.find((m) => m.id === id);
+const chName = (id) => { const c = chById(id); return c ? "#" + c.name : id ? "salon supprimé" : "—"; };
+const memName = (id) => memById(id)?.name ?? (id === S.d.botId ? "Site de gestion" : "Membre …" + String(id).slice(-4));
+const memAv = (id) => memById(id)?.avatar || "";
+const fmtH = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+const num = (n) => Number(n).toLocaleString("fr-BE");
+const unit = (n) => num(n) + (C().quota.unit ? " " + C().quota.unit : "");
+function ago(t) { const s = Math.max(0, (Date.now() - t) / 1000); if (s < 60) return "à l'instant"; if (s < 3600) return `il y a ${Math.floor(s / 60)} min`; if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`; return `il y a ${Math.floor(s / 86400)} j`; }
+const el = (id) => document.getElementById(id);
+const v = (id) => el(id)?.value ?? "";
+const ck = (id) => !!el(id)?.checked;
+const M = (id) => S.multi[id]?.vals ?? [];
+
+/* ---------------- briques de formulaire ---------------- */
+const F = (label, inner, hint = "") => `<label class="f"><span>${label}</span>${inner}${hint ? `<small>${hint}</small>` : ""}</label>`;
+const I = (id, val = "", a = "") => `<input id="${id}" value="${esc(val)}" ${a}>`;
+const T = (id, val = "", rows = 5, a = "") => `<textarea id="${id}" rows="${rows}" ${a}>${esc(val)}</textarea>`;
+const SW = (id, on, label, hint = "", a = "") => `<label class="switch"><input type="checkbox" id="${id}"${on ? " checked" : ""} ${a}><i></i><span>${label}${hint ? `<small>${hint}</small>` : ""}</span></label>`;
+function chOptions(val, kinds) {
+  const chs = S.d.channels;
+  const cats = chs.filter((c) => c.type === "category").sort((a, b) => a.position - b.position);
+  const sel = (id) => (id === val ? " selected" : "");
+  if (kinds.includes("category")) return cats.map((c) => `<option value="${c.id}"${sel(c.id)}>📁 ${esc(c.name)}</option>`).join("");
+  const texts = chs.filter((c) => kinds.includes(c.type)).sort((a, b) => a.position - b.position);
+  const opt = (c) => `<option value="${c.id}"${sel(c.id)}>${c.type === "news" ? "📢" : "#"} ${esc(c.name)}</option>`;
+  let h = texts.filter((c) => !c.parentId || !chById(c.parentId)).map(opt).join("");
+  for (const cat of cats) { const kids = texts.filter((c) => c.parentId === cat.id); if (kids.length) h += `<optgroup label="${esc(cat.name)}">${kids.map(opt).join("")}</optgroup>`; }
+  if (val && !chById(val)) h += `<option value="${esc(val)}" selected>⚠️ salon supprimé</option>`;
+  return h;
+}
+const chSel = (id, val, { kinds = ["text", "news"], none = "— Aucun —", a = "" } = {}) => `<select id="${id}" ${a}><option value="">${none}</option>${chOptions(val || "", kinds)}</select>`;
+const roleSel = (id, val, { none = "— Aucun —", assignable = false, a = "" } = {}) => `<select id="${id}" ${a}><option value="">${none}</option>${S.d.roles.filter((r) => !assignable || r.assignable).map((r) => `<option value="${r.id}"${r.id === val ? " selected" : ""}>${esc(r.name)}</option>`).join("")}${val && !roleById(val) ? `<option value="${esc(val)}" selected>⚠️ rôle supprimé</option>` : ""}</select>`;
+const memSel = (id, list, none = "— Choisir un membre —") => `<select id="${id}"><option value="">${none}</option>${list.map((m) => `<option value="${m.id}">${esc(m.name)}${m.name !== m.username ? ` (${esc(m.username)})` : ""}</option>`).join("")}</select>`;
+function multi(id, vals, { max = 25, assignable = false, ph = "+ Ajouter un rôle" } = {}) {
+  if (!S.multi[id]) S.multi[id] = { vals: [...(vals || [])].filter(Boolean), max, assignable, ph };
+  return `<div id="${id}"></div>`;
+}
+function drawMulti(id) {
+  const m = S.multi[id], box = el(id);
+  if (!box) return;
+  const chips = m.vals.map((r) => { const ro = roleById(r); return `<span class="chip"><span class="dot" style="background:${ro?.color || "#99aab5"}"></span>${esc(ro?.name ?? "rôle supprimé")}<button type="button" title="Retirer" data-mrm="${id}" data-v="${r}">✕</button></span>`; }).join("");
+  const opts = S.d.roles.filter((r) => !m.vals.includes(r.id) && (!m.assignable || r.assignable)).map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
+  box.innerHTML = `<div class="chips">${chips || '<span class="muted">Aucun rôle</span>'}</div>` + (m.vals.length < m.max ? `<select data-madd="${id}"><option value="">${m.ph}</option>${opts}</select>` : `<small class="muted">Maximum atteint (${m.max})</small>`);
+}
+
+/* ---------------- aperçu Discord ---------------- */
+function md(s) {
+  return esc(s).split("\n").map((l) => {
+    let kind = "";
+    if (l.startsWith("&gt; ")) { kind = "q"; l = l.slice(5); } else if (l.startsWith("### ")) { kind = "h3"; l = l.slice(4); }
+    l = l.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/`(.+?)`/g, "<code>$1</code>").replace(/@@(.+?)@@/g, '<span class="mention">@$1</span>');
+    return kind ? `<div class="${kind}">${l || "&nbsp;"}</div>` : l + "<br>";
+  }).join("").replace(/(<br>)+$/, "");
+}
+function logoUrl() { const b = C().brand; return isUrl(b.logo) ? b.logo : S.d.guild.icon || ""; }
+function bnr(title, sub = "", kicker = null, opts = {}) {
+  const b = C().brand;
+  const bg = opts.bg !== undefined ? opts.bg : b.banner;
+  const style = isUrl(bg) ? `style="background-image:linear-gradient(90deg,#040a1ee6,#0a1e50a0 60%,#1e40af55),url('${esc(bg)}')"` : "";
+  return `<div class="bnr ${opts.center ? "center" : ""}" ${style}>${opts.avatar ? '<div class="avph"></div>' : ""}<small>${esc(kicker ?? b.name)}</small><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>`;
+}
+function embed(o) {
+  const b = C().brand, lu = logoUrl();
+  const img = (u) => (u ? `<img src="${esc(u)}" onerror="this.style.display='none'">` : "");
+  const fields = (o.fields || []).length ? `<div class="fs">${o.fields.map((f) => `<div class="${f.inline ? "" : "fd"}"><div class="fn">${md(f.name)}</div><div>${md(f.value)}</div></div>`).join("")}</div>` : "";
+  const footer = o.footer ?? `${img(lu)}${esc(b.name)}${b.slogan ? " • " + esc(b.slogan) : ""} • Aujourd'hui`;
+  return `<div class="dc"><div class="msghead">${img(S.d.guild.icon) || '<div class="ph"></div>'}<div><b>Tartifella</b><span class="tag">APP</span><small>Aujourd'hui</small></div></div>${o.content ? `<div class="content">${md(o.content)}</div>` : ""}<div class="emb"><div>${o.author ? `<div class="au">${img(lu)}${esc(o.author)}</div>` : ""}${o.title ? `<div class="ti">${md(o.title)}</div>` : ""}${o.desc ? `<div class="de">${md(o.desc)}</div>` : ""}</div><div class="th">${o.thumb ? img(o.thumb) : ""}</div>${fields}${o.image ? `<div class="im">${o.image}</div>` : ""}<div class="ft">${footer}</div></div>${o.after || ""}</div>`;
+}
+function fillV(s) {
+  return String(s ?? "").replaceAll("{user}", "@@Nouveau membre@@").replaceAll("{username}", "Nouveau membre").replaceAll("{tag}", "nouveau.membre").replaceAll("{id}", "123456789012345678").replaceAll("{server}", S.d.guild.name).replaceAll("{brand}", C().brand.name).replaceAll("{membercount}", String(S.d.guild.memberCount + 1)).replaceAll("\\n", "\n");
+}
+const VARS = ["{user}", "{username}", "{tag}", "{server}", "{brand}", "{membercount}", "{id}"];
+const varsBar = (target) => `<div class="vars muted" style="font-size:12px">Variables (clic = insérer) : ${VARS.map((x) => `<code data-ins="${target}">${x}</code>`).join("")}</div>`;
+
+/* ---------------- navigation ---------------- */
+const NAV = [
+  ["", [["dashboard", "📊", "Tableau de bord"]]],
+  ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
+  ["Équipe", [["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
+  ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
+];
+function renderNav() {
+  $("#nav").innerHTML = NAV.map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : "") + items.map(([k, ic, l]) => `<button data-go="${k}" class="${S.page === k ? "on" : ""}"><span>${ic}</span>${l}</button>`).join("")).join("");
+}
+function renderSide() {
+  const b = C().brand;
+  $("#sideName").textContent = b.name;
+  $("#sideSlogan").textContent = S.d.guild.name;
+  const lu = logoUrl();
+  $("#sideLogo").innerHTML = lu ? `<img src="${esc(lu)}" alt="">` : esc(b.emoji || "🧀");
+  document.title = `Gestion — ${b.name}`;
+}
+function go(p) { S.page = p; S.edit = {}; S.multi = {}; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
+function render() {
+  S.live = null;
+  $("#main").innerHTML = PAGE[S.page]();
+  for (const id in S.multi) drawMulti(id);
+  AFTER[S.page]?.();
+  S.live?.();
+}
+async function load() { S.d = await api("GET", `/api/guild/${S.gid}`); renderSide(); }
+async function save(body, msg = "Enregistré ✔") {
+  const j = await api("PUT", `/api/guild/${S.gid}`, body);
+  (j.warnings || []).forEach((w) => toast(w, "warn"));
+  toast(msg);
+  await load();
+  S.edit = {}; S.multi = {};
+  render();
+}
+async function act(type, data = {}, { reload = true } = {}) {
+  const j = await api("POST", `/api/guild/${S.gid}/action`, { type, ...data });
+  if (j.message) toast(j.message, "", j.url);
+  if (reload) { await load(); S.multi = {}; render(); }
+  return j;
+}
+
+/* ---------------- pages ---------------- */
+const PAGE = {}, AFTER = {}, ACT = {};
+const head = (t, s) => `<h1>${t}</h1><p class="sub">${s}</p>`;
+
+/* --- Tableau de bord --- */
+function quotaPeople() {
+  const q = C().quota;
+  const ids = new Set([...S.d.members.filter((m) => m.employee).map((m) => m.id), ...Object.keys(q.done), ...Object.keys(q.goals), ...(S.edit.extra || [])]);
+  return [...ids];
+}
+const doneOf = (id) => C().quota.done[id] || 0;
+const goalOf = (id) => C().quota.goals[id] ?? C().quota.goal;
+PAGE.dashboard = () => {
+  const c = C();
+  const open = Object.values(c.tickets.open);
+  const active = Object.entries(c.service.active);
+  const ppl = quotaPeople();
+  const reached = ppl.filter((id) => doneOf(id) >= goalOf(id)).length;
+  const checks = [
+    [c.welcome.channel, "Salon de bienvenue", "accueil"], [c.company.statusChannel, "Salon ouverture / fermeture", "salons"],
+    [c.company.applicationsChannel, "Salon des candidatures", "salons"], [c.company.serviceChannel, "Journal de service", "salons"],
+    [c.logs.channel, "Salon des logs", "salons"], [c.tickets.transcripts, "Archives des tickets", "tickets"],
+    [c.company.clientRole, "Rôle clients", "salons"], [c.company.employeeRole, "Rôle employés", "salons"],
+    [c.company.recruiterRole, "Rôle recruteurs", "salons"], [c.tickets.staffRoles.length, "Rôle staff des tickets", "tickets"],
+    [c.tickets.categories.length, "Types de ticket", "tickets"], [c.menu.items.length, "Produits sur la carte", "carte"],
+  ];
+  const done = checks.filter((x) => x[0]).length;
+  const mods = [["welcome.enabled", "Message de bienvenue"], ["welcome.card", "Carte image de bienvenue"], ["welcome.dm", "MP de bienvenue"], ["goodbye.enabled", "Message de départ"], ["company.recruitmentOpen", "Candidatures ouvertes"], ["company.serviceLog", "Journal de service"]];
+  const getp = (p) => p.split(".").reduce((o, k) => o?.[k], c);
+  return head(`${esc(c.brand.emoji || "🧀")} ${esc(c.brand.name)}`, `Vue d'ensemble du bot sur <b>${esc(S.d.guild.name)}</b> · ${num(S.d.guild.memberCount)} membres`) + `
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card stat"><span class="i">🎫</span><div class="n">${open.length}</div><div class="l">ticket(s) ouvert(s)</div></div>
+    <div class="card stat"><span class="i">🟢</span><div class="n">${active.length}</div><div class="l">employé(s) en service</div></div>
+    <div class="card stat"><span class="i">📈</span><div class="n">${reached}/${ppl.length}</div><div class="l">objectifs de quota atteints</div></div>
+    <div class="card stat"><span class="i">🍽️</span><div class="n">${c.menu.items.length}</div><div class="l">produit(s) sur la carte</div></div>
+  </div>
+  <div class="split">
+    <div class="card"><h2>✅ Configuration (${done}/${checks.length})</h2><p class="muted">Ce qui est déjà réglé, et ce qu'il reste à compléter.</p>
+      <div class="bar ${done === checks.length ? "full" : ""}" style="margin-bottom:12px"><span style="width:${(done / checks.length) * 100}%"></span></div>
+      <ul class="check">${checks.map(([ok, l, p]) => `<li>${ok ? "🟢" : "⚪"} <span class="${ok ? "" : "muted"}">${l}</span>${ok ? "" : `<a data-go="${p}">Compléter →</a>`}</li>`).join("")}</ul>
+    </div>
+    <div>
+      <div class="card"><h2>⚙️ Modules</h2><p class="muted">Activés ou désactivés immédiatement.</p>
+        <div class="grid" style="gap:12px">${mods.map(([p, l]) => SW("mod_" + p.replace(".", "_"), p === "company.serviceLog" ? getp(p) !== false : !!getp(p), l, "", `data-mod="${p}"`)).join("")}</div>
+      </div>
+      <div class="card"><h2>🟢 En service maintenant</h2>
+        ${active.length ? `<table>${active.map(([id, t]) => `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'">${esc(memName(id))}</div></td><td class="muted">depuis ${fmtH(Date.now() - t)}</td></tr>`).join("")}</table>` : '<div class="empty">Personne n\'est en service.</div>'}
+      </div>
+    </div>
+  </div>`;
+};
+
+/* --- Identité --- */
+PAGE.identite = () => {
+  const b = C().brand;
+  return head("🎨 Identité & bannières", "Nom, slogan, logo et style des bannières générées automatiquement par le bot.") + `
+  <div class="split"><div class="card">
+    <div class="grid g2">
+      ${F("Nom de l'entreprise", I("b_name", b.name, 'maxlength="40"'), "Affiché partout (titres, bas des messages…)")}
+      ${F("Emoji", I("b_emoji", b.emoji, 'maxlength="40"'), "Ex : 🧀")}
+    </div><div style="height:14px"></div>
+    ${F("Slogan", I("b_slogan", b.slogan, 'maxlength="100"'), "En bas de chaque message du bot. Vide = pas de slogan.")}<div style="height:14px"></div>
+    ${F("Logo (lien d'image)", I("b_logo", b.logo || "", 'placeholder="https://…/logo.png"'), "Vide = icône du serveur Discord.")}<div style="height:14px"></div>
+    ${F("Image de fond des bannières (lien)", I("b_banner", b.banner || "", 'placeholder="https://…/fond.jpg"'), "Remplace le décor pour toutes les bannières. Vide = décor du thème.")}<div style="height:14px"></div>
+    ${F("Thème des bannières", `<select id="b_theme"><option value="montagne"${b.theme !== "simple" ? " selected" : ""}>🏔️ Montagne (chalet, tartiflette, neige)</option><option value="simple"${b.theme === "simple" ? " selected" : ""}>🔷 Simple (dégradé bleu)</option></select>`)}
+    <div class="actions"><button class="btn" data-a="saveBrand">Enregistrer</button></div>
+  </div>
+  <div class="sticky"><div class="card"><h2>👀 Aperçu</h2><p class="muted">Le vrai rendu de la bannière est dessiné par le bot.</p>
+    <div class="grid g2"><input id="pv_title" placeholder="Titre de test" value="Bienvenue chez ${esc(b.name)}"><input id="pv_sub" placeholder="Sous-titre" value="${esc(b.slogan)}"></div>
+    <div class="actions" style="margin-top:10px"><button class="btn ghost" data-a="bannerPreview">🖼️ Générer la vraie bannière</button></div>
+    <img id="pv_img" class="preview-img hidden" alt="Aperçu de la bannière">
+    <div id="brandPrev" style="margin-top:14px"></div>
+  </div></div></div>`;
+};
+const brandForm = () => ({ name: v("b_name"), emoji: v("b_emoji"), slogan: v("b_slogan"), logo: v("b_logo"), banner: v("b_banner"), theme: v("b_theme") });
+AFTER.identite = () => {
+  S.live = () => {
+    const f = brandForm();
+    const lu = isUrl(f.logo) ? f.logo : S.d.guild.icon || "";
+    el("brandPrev").innerHTML = embed({ author: `${f.name} • Aperçu`, title: `${f.emoji} ${f.name}`, desc: f.slogan ? `*${f.slogan}*` : "", image: bnr(v("pv_title") || "Titre", v("pv_sub"), f.name, { bg: f.banner }), footer: `${lu ? `<img src="${esc(lu)}">` : ""}${esc(f.name)}${f.slogan ? " • " + esc(f.slogan) : ""}` });
+  };
+};
+ACT.saveBrand = () => save({ brand: brandForm() });
+ACT.bannerPreview = async () => {
+  const j = await act("banner-preview", { title: v("pv_title"), subtitle: v("pv_sub"), brand: brandForm() }, { reload: false });
+  const img = el("pv_img"); img.src = j.image; img.classList.remove("hidden");
+};
+
+/* --- Salons & rôles --- */
+PAGE.salons = () => {
+  const c = C();
+  return head("📍 Salons & rôles", "Les salons et rôles utilisés par le bot. Équivalent de <code>/setup</code>, en plus simple.") + `
+  <div class="card"><h2>📍 Salons</h2><p class="muted">Le salon de bienvenue et les archives de tickets se règlent dans leurs pages.</p>
+    <div class="grid g2">
+      ${F("🟢 Ouverture / fermeture", chSel("s_status", c.company.statusChannel), "Où le statut est publié par défaut")}
+      ${F("📝 Candidatures (privé)", chSel("s_apps", c.company.applicationsChannel, { kinds: ["text"] }), "Où arrivent les candidatures")}
+      ${F("📒 Journal de service (staff)", chSel("s_service", c.company.serviceChannel, { kinds: ["text"] }), "Prises / fins de service, bilans")}
+      ${F("📜 Logs", chSel("s_logs", c.logs.channel, { kinds: ["text"] }), "Messages supprimés, sanctions, tickets… Vide = logs désactivés")}
+    </div>
+  </div>
+  <div class="card"><h2>👥 Rôles de l'entreprise</h2><p class="muted">Ils servent aux pings, à la pointeuse et aux candidatures.</p>
+    <div class="grid g3">
+      ${F("🧀 Clients", roleSel("r_client", c.company.clientRole), "Pingé aux ouvertures / événements")}
+      ${F("👨‍🍳 Employés", roleSel("r_emp", c.company.employeeRole), "Donné à l'embauche, accès à la pointeuse")}
+      ${F("💼 Recruteurs", roleSel("r_rec", c.company.recruiterRole), "Pingé à chaque candidature")}
+    </div><hr>
+    <div class="grid g2">
+      ${F("📊 Gérants (peuvent remplir les quotas)", multi("m_managers", c.quota.managerRoles), "En plus des admins, du staff et des recruteurs")}
+      ${F("🎭 Rôles donnés à l'arrivée", multi("m_auto", c.autoroles, { assignable: true }), "Seuls les rôles placés sous celui du bot sont proposés")}
+    </div><hr>
+    <div class="grid g2">
+      ${SW("t_recruit", c.company.recruitmentOpen, "Candidatures ouvertes")}
+      ${SW("t_slog", c.company.serviceLog !== false, "Journal de service", "Copie des prises / fins de service dans le salon staff")}
+    </div>
+    <div class="actions"><button class="btn" data-a="saveSalons">Enregistrer</button></div>
+  </div>`;
+};
+ACT.saveSalons = () => save({
+  company: { statusChannel: v("s_status"), applicationsChannel: v("s_apps"), serviceChannel: v("s_service"), clientRole: v("r_client"), employeeRole: v("r_emp"), recruiterRole: v("r_rec"), recruitmentOpen: ck("t_recruit"), serviceLog: ck("t_slog") },
+  logs: { channel: v("s_logs") }, quota: { managerRoles: M("m_managers") }, autoroles: M("m_auto"),
+});
+
+/* --- Accueil & départ --- */
+PAGE.accueil = () => {
+  const w = C().welcome, g = C().goodbye;
+  return head("👋 Accueil & départ", "Message envoyé quand quelqu'un rejoint ou quitte le serveur.") + `
+  <div class="split"><div class="card"><h2>👋 Bienvenue</h2><p class="muted">Ce que voit un nouveau membre.</p>
+    <div class="grid g2">${SW("w_enabled", w.enabled, "Activer l'accueil")}${SW("w_mention", w.mention, "Mentionner le membre")}${SW("w_card", w.card, "Carte image personnalisée")}${SW("w_dm", w.dm, "Envoyer aussi un MP")}</div><div style="height:14px"></div>
+    ${F("Salon de bienvenue", chSel("w_channel", w.channel))}<div style="height:14px"></div>
+    ${F("Titre", I("w_title", w.title, 'maxlength="256"'))}<div style="height:14px"></div>
+    ${F("Message", T("w_message", w.message, 9, 'maxlength="4000"'), "Markdown accepté : **gras**, *italique*, > citation")}${varsBar("w_message")}<div style="height:14px"></div>
+    <div class="grid g2">${F("Grand texte de la carte", I("w_cardTitle", w.cardTitle, 'maxlength="40"'))}${F("Petit texte de la carte", I("w_cardSubtitle", w.cardSubtitle, 'maxlength="80"'))}</div><div style="height:14px"></div>
+    ${F("Image de fond de la carte (lien)", I("w_bg", w.background || "", 'placeholder="https://… (vide = fond des bannières)"'))}<div style="height:14px"></div>
+    ${F("Message privé", T("w_dmMessage", w.dmMessage, 3, 'maxlength="1500"'), "Envoyé seulement si « Envoyer aussi un MP » est activé")}
+    <div class="actions"><button class="btn ghost" data-a="cardPreview">🖼️ Vraie carte</button><button class="btn" data-a="saveWelcome">Enregistrer l'accueil</button></div>
+  </div>
+  <div class="sticky"><div class="card"><h2>👀 Aperçu</h2><p class="muted">« Nouveau membre » remplace la personne qui arrive.</p><div id="wprev"></div><img id="card_img" class="preview-img hidden" alt="Carte de bienvenue"></div></div></div>
+  <div class="split"><div class="card"><h2>🚪 Départ</h2><p class="muted">Quand un membre quitte le serveur.</p>
+    ${SW("g_enabled", g.enabled, "Activer les messages de départ")}<div style="height:14px"></div>
+    ${F("Salon des départs", chSel("g_channel", g.channel, { kinds: ["text"] }))}<div style="height:14px"></div>
+    ${F("Titre", I("g_title", g.title, 'maxlength="256"'))}<div style="height:14px"></div>
+    ${F("Message", T("g_message", g.message, 4, 'maxlength="4000"'))}${varsBar("g_message")}
+    <div class="actions"><button class="btn" data-a="saveGoodbye">Enregistrer le départ</button></div>
+  </div><div class="card"><h2>👀 Aperçu</h2><div id="gprev"></div></div></div>`;
+};
+AFTER.accueil = () => {
+  S.live = () => {
+    const b = C().brand;
+    const card = ck("w_card");
+    el("wprev").innerHTML = embed({
+      content: ck("w_mention") ? "@@Nouveau membre@@" : "", author: `${b.name} • Nouveau membre`, title: fillV(v("w_title")), desc: fillV(v("w_message")),
+      thumb: card ? null : S.d.guild.icon, image: card ? bnr(fillV(v("w_cardTitle")), fillV(v("w_cardSubtitle")), b.name, { center: true, avatar: true, bg: isUrl(v("w_bg")) ? v("w_bg") : b.banner }) : isUrl(v("w_bg")) ? `<img src="${esc(v("w_bg"))}">` : "",
+    }) + (ck("w_dm") ? `<p class="muted" style="margin:14px 0 6px">Message privé :</p>` + embed({ author: b.name, desc: fillV(v("w_dmMessage")) }) : "");
+    el("gprev").innerHTML = embed({ author: `${b.name} • Départ`, title: fillV(v("g_title")), desc: fillV(v("g_message")), thumb: S.d.guild.icon });
+  };
+};
+const welcomeForm = () => ({ enabled: ck("w_enabled"), mention: ck("w_mention"), card: ck("w_card"), dm: ck("w_dm"), channel: v("w_channel"), title: v("w_title"), message: v("w_message"), cardTitle: v("w_cardTitle"), cardSubtitle: v("w_cardSubtitle"), background: v("w_bg"), dmMessage: v("w_dmMessage") });
+ACT.saveWelcome = () => { const w = welcomeForm(); if (w.enabled && !w.channel) toast("L'accueil est activé mais aucun salon n'est choisi.", "warn"); return save({ welcome: w }); };
+ACT.saveGoodbye = () => save({ goodbye: { enabled: ck("g_enabled"), channel: v("g_channel"), title: v("g_title"), message: v("g_message") } });
+ACT.cardPreview = async () => { const j = await act("welcome-preview", { welcome: welcomeForm() }, { reload: false }); const i = el("card_img"); i.src = j.image; i.classList.remove("hidden"); toast("Carte générée avec le profil du propriétaire du serveur."); };
+
+/* --- Tickets --- */
+PAGE.tickets = () => {
+  const t = C().tickets;
+  S.edit.cats ??= clone(t.categories);
+  const open = Object.entries(t.open).sort((a, b) => b[1].openedAt - a[1].openedAt);
+  return head("🎫 Tickets", "Types de demande, rôle pingé pour chacun, et panneau d'ouverture.") + `
+  <div class="card"><h2>🛡️ Réglages</h2><p class="muted">Le staff voit tous les tickets. Le rôle d'un type de ticket voit seulement ceux de ce type.</p>
+    <div class="grid g2">${F("Rôles staff (voient tous les tickets)", multi("m_staff", t.staffRoles))}${F("🗂️ Salon des archives", chSel("t_transcripts", t.transcripts, { kinds: ["text"] }), "Copie des tickets fermés. Vide = salon des logs.")}</div>
+  </div>
+  <div class="card"><h2>📋 Types de demande (${S.edit.cats.length}/25)</h2><p class="muted">Chaque type apparaît dans le menu du panneau. Le rôle choisi est <b>pingé et ajouté</b> au ticket.</p>
+    <div id="cats"></div>
+    <div class="actions"><span class="muted">Après un ajout ou un changement de nom, republie le panneau.</span><button class="btn ghost" data-a="addCat">+ Ajouter un type</button><button class="btn" data-a="saveTickets">Enregistrer</button></div>
+  </div>
+  <div class="split"><div class="card"><h2>📨 Publier le panneau</h2><p class="muted">Le message avec le menu « Choisis le type de ta demande ».</p>
+    ${F("Salon", chSel("tp_channel", "", { kinds: ["text"], none: "— Choisir —" }))}<div style="height:14px"></div>
+    ${F("Titre", I("tp_title", "", 'placeholder="🎫 Centre d\'assistance" maxlength="256"'))}<div style="height:14px"></div>
+    ${F("Texte", T("tp_desc", "", 4, 'placeholder="Vide = texte par défaut" maxlength="2000"'))}<div style="height:14px"></div>
+    ${F("Bannière perso (lien)", I("tp_image", "", 'placeholder="Vide = bannière générée"'))}
+    <div class="actions"><button class="btn" data-a="ticketPanel">📨 Publier</button></div>
+  </div><div class="card"><h2>👀 Aperçu</h2><div id="tprev"></div></div></div>
+  <div class="card"><h2>📂 Tickets ouverts (${open.length})</h2>
+    ${open.length ? `<div class="tw"><table><tr><th>#</th><th>Salon</th><th>Type</th><th>Ouvert par</th><th>Pris en charge</th><th>Ouvert</th><th></th></tr>${open.map(([cid, x]) => `<tr><td><b>${x.number}</b></td><td>${esc(chName(cid))}</td><td>${esc(x.category)}</td><td>${esc(memName(x.userId))}</td><td>${x.claimedBy ? esc(memName(x.claimedBy)) : '<span class="muted">personne</span>'}</td><td class="muted">${ago(x.openedAt)}</td><td><button class="btn bad sm" data-a="closeTicket" data-id="${cid}">Fermer</button></td></tr>`).join("")}</table></div>` : '<div class="empty">Aucun ticket ouvert.</div>'}
+  </div>`;
+};
+function drawCats() {
+  const cats = S.edit.cats;
+  el("cats").innerHTML = cats.length ? cats.map((c, i) => `<div class="list-row catrow">
+    ${F("Emoji", `<input data-cat="${i}" data-k="emoji" value="${esc(c.emoji || "")}" maxlength="40">`)}
+    ${F("Nom", `<input data-cat="${i}" data-k="name" value="${esc(c.name)}" maxlength="40">`)}
+    ${F("Description", `<input data-cat="${i}" data-k="description" value="${esc(c.description || "")}" maxlength="100" placeholder="Courte description">`)}
+    ${F("Rôle pingé", roleSel("cr" + i, c.roleId, { none: "— Aucun ping —", a: `data-cat="${i}" data-k="roleId"` }))}
+    ${F("Catégorie Discord", chSel("cp" + i, c.parentId, { kinds: ["category"], none: "— Aucune —", a: `data-cat="${i}" data-k="parentId"` }))}
+    <div class="tools"><button class="icon" title="Monter" data-a="moveCat" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveCat" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delCat" data-i="${i}">🗑️</button></div>
+  </div>`).join("") : '<div class="empty">Aucun type de ticket. Ajoute-en un, ou utilise « Tout créer automatiquement » dans <code>/setup</code>.</div>';
+}
+AFTER.tickets = () => {
+  drawCats();
+  S.live = () => {
+    const cats = S.edit.cats;
+    el("tprev").innerHTML = embed({
+      author: `${C().brand.name} • Support`, title: v("tp_title") || "🎫 Centre d'assistance",
+      desc: v("tp_desc").replaceAll("\\n", "\n") || "Une commande, une livraison, un partenariat ou une question ?\nChoisis le bon type de demande dans le menu ci-dessous : un salon privé s'ouvre et **l'équipe concernée est directement prévenue**.",
+      fields: cats.map((c) => ({ name: `${c.emoji ? c.emoji + " " : ""}${c.name}`, value: c.description ? `> ${c.description}` : "​", inline: true })),
+      image: isUrl(v("tp_image")) ? `<img src="${esc(v("tp_image"))}">` : bnr(v("tp_title") || "Centre d'assistance", "Commandes, livraisons, questions : on s'occupe de tout"),
+      after: `<div class="selmock"><span>📩 Choisis le type de ta demande…</span><span>⌄</span></div>`,
+    });
+  };
+};
+ACT.addCat = () => { if (S.edit.cats.length >= 25) return toast("Maximum 25 types.", "err"); S.edit.cats.push({ id: "", name: "Nouveau type", emoji: "🎫", description: "", roleId: null, parentId: S.edit.cats.at(-1)?.parentId ?? null }); drawCats(); S.live?.(); };
+ACT.delCat = (b) => { S.edit.cats.splice(+b.dataset.i, 1); drawCats(); S.live?.(); };
+ACT.moveCat = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.cats; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawCats(); S.live?.(); };
+ACT.saveTickets = () => save({ tickets: { staffRoles: M("m_staff"), transcripts: v("t_transcripts"), categories: S.edit.cats } });
+ACT.ticketPanel = () => act("ticket-panel", { channelId: v("tp_channel"), title: v("tp_title"), description: v("tp_desc").replaceAll("\\n", "\n"), image: v("tp_image") }, { reload: false });
+ACT.closeTicket = (b) => { if (confirm("Fermer ce ticket ? Le salon sera supprimé (une copie est archivée).")) return act("ticket-close", { channelId: b.dataset.id }); };
+
+/* --- Carte --- */
+PAGE.carte = () => {
+  S.edit.items ??= clone(C().menu.items);
+  return head("🍽️ La carte", "Produits, prix et catégories. Publie ensuite la carte dans un salon.") + `
+  <div class="card"><h2>📋 Produits (<span id="icount">${S.edit.items.length}</span>)</h2><p class="muted">Les produits sont regroupés par catégorie dans la carte publiée (25 catégories max).</p>
+    <datalist id="catlist"></datalist><div id="items"></div>
+    <div class="actions"><button class="btn ghost" data-a="sortItems">↕ Trier par catégorie</button><button class="btn ghost" data-a="addItem">+ Ajouter un produit</button><button class="btn" data-a="saveMenu">Enregistrer la carte</button></div>
+  </div>
+  <div class="split"><div class="card"><h2>📨 Publier la carte</h2><p class="muted">Enregistre d'abord tes changements.</p>
+    ${F("Salon", chSel("mp_channel", "", { none: "— Choisir —" }))}<div style="height:14px"></div>
+    ${F("Titre", I("mp_title", "La carte", 'maxlength="60"'))}<div style="height:14px"></div>
+    ${F("Texte", I("mp_desc", "", 'placeholder="Commandes et livraisons : ouvre un ticket ou passe nous voir sur place !"'))}<div style="height:14px"></div>
+    ${F("Bannière perso (lien)", I("mp_image", "", 'placeholder="Vide = bannière générée"'))}
+    <div class="actions"><button class="btn" data-a="publishMenu">📨 Publier la carte</button></div>
+  </div><div class="card"><h2>👀 Aperçu</h2><div id="mprev"></div></div></div>`;
+};
+function drawItems() {
+  const items = S.edit.items;
+  el("icount").textContent = items.length;
+  el("catlist").innerHTML = [...new Set(["🍽️ Plats", "🥤 Boissons", "🍰 Desserts", "📦 Menus", ...items.map((x) => x.category).filter(Boolean)])].map((c) => `<option value="${esc(c)}">`).join("");
+  el("items").innerHTML = items.length ? items.map((x, i) => `<div class="list-row itemrow">
+    ${F("Produit", `<input data-item="${i}" data-k="name" value="${esc(x.name)}" maxlength="60" placeholder="Tartiflette maison">`)}
+    ${F("Catégorie", `<input data-item="${i}" data-k="category" value="${esc(x.category)}" maxlength="40" list="catlist" placeholder="🍽️ Plats">`)}
+    ${F("Prix ($)", `<input data-item="${i}" data-k="price" type="number" min="0" step="any" value="${esc(x.price)}">`)}
+    ${F("Description", `<input data-item="${i}" data-k="description" value="${esc(x.description || "")}" maxlength="120" placeholder="Optionnel">`)}
+    <div class="tools"><button class="icon del" title="Supprimer" data-a="delItem" data-i="${i}">🗑️</button></div>
+  </div>`).join("") : '<div class="empty">La carte est vide.</div>';
+}
+AFTER.carte = () => {
+  drawItems();
+  S.live = () => {
+    const b = C().brand, groups = new Map();
+    for (const x of S.edit.items) { if (!x.name) continue; const k = x.category || "Sans catégorie"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+    const t = v("mp_title") || "La carte";
+    el("mprev").innerHTML = embed({
+      author: `${b.name} • Carte`, title: `${b.emoji || "🍽️"} ${t} — ${b.name}`, desc: v("mp_desc") || "Commandes et livraisons : ouvre un ticket ou passe nous voir sur place !",
+      fields: [...groups].slice(0, 25).map(([cat, xs]) => ({ name: cat, value: xs.map((x) => `**${x.name}** ‧ \`${num(+x.price || 0)} $\`${x.description ? "\n> " + x.description : ""}`).join("\n") })),
+      image: isUrl(v("mp_image")) ? `<img src="${esc(v("mp_image"))}">` : bnr(t, b.slogan || `Les spécialités ${b.name}`),
+    });
+  };
+};
+ACT.addItem = () => { S.edit.items.push({ name: "", category: S.edit.items.at(-1)?.category || "🍽️ Plats", price: 0, description: "" }); drawItems(); S.live?.(); const ins = document.querySelectorAll('[data-k="name"][data-item]'); ins[ins.length - 1]?.focus(); };
+ACT.delItem = (b) => { S.edit.items.splice(+b.dataset.i, 1); drawItems(); S.live?.(); };
+ACT.sortItems = () => { const order = [...new Set(S.edit.items.map((x) => x.category))]; S.edit.items.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category)); drawItems(); S.live?.(); };
+ACT.saveMenu = () => save({ menu: { items: S.edit.items.filter((x) => x.name.trim() || x.category.trim()).map((x) => ({ ...x, price: x.price === "" ? 0 : Number(x.price) })) } }, "Carte enregistrée ✔");
+ACT.publishMenu = () => act("menu-publish", { channelId: v("mp_channel"), title: v("mp_title"), description: v("mp_desc"), image: v("mp_image") }, { reload: false });
+
+/* --- Quotas --- */
+PAGE.quotas = () => {
+  const q = C().quota;
+  const ppl = quotaPeople().sort((a, b) => doneOf(b) - doneOf(a));
+  const others = S.d.members.filter((m) => !ppl.includes(m.id));
+  return head("📈 Quotas", "Objectifs de la semaine et ce que chaque employé a fait. Les employés voient leur fiche avec <code>/moi</code>.") + `
+  <div class="card"><h2>⚙️ Réglages</h2>
+    <div class="grid g3">${F("Nom du quota", I("q_name", q.name, 'maxlength="60"'), "Ex : Tartiflettes vendues, Livraisons, Chiffre d'affaires")}${F("Unité", I("q_unit", q.unit, 'maxlength="20" placeholder="$, tartiflettes…"'))}${F("Objectif par défaut", I("q_goal", q.goal, 'type="number" min="0" step="any"'), "Pour chaque employé, sauf objectif perso")}</div><div style="height:14px"></div>
+    ${F("Rôles « gérants » (peuvent remplir les quotas avec /quota)", multi("m_qmanagers", q.managerRoles))}
+  </div>
+  <div class="card"><h2>👨‍🍳 Employés (${ppl.length})</h2><p class="muted">Ajoute ou retire une quantité, ou corrige directement le total. Les objectifs perso sont enregistrés avec le bouton du bas.</p>
+    ${ppl.length ? `<div class="tw"><table><tr><th>Employé</th><th style="width:28%">Progression</th><th>Objectif perso</th><th>Ajouter / retirer</th><th></th></tr>${ppl.map((id) => {
+      const d = doneOf(id), g = goalOf(id), pct = g ? Math.min(100, Math.round((d / g) * 100)) : 100;
+      const hist = (q.history[id] || []).slice(0, 4).map((h) => `${h.amount > 0 ? "+" : "−"}${num(Math.abs(h.amount))} ${ago(h.at)}${h.note ? " — " + h.note : ""}`).join("\n");
+      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'"><div><b>${esc(memName(id))}</b>${hist ? `<br><small class="muted" title="${esc(hist)}">📜 ${(q.history[id] || []).length} entrée(s)</small>` : ""}</div></div></td>
+      <td><div class="bar ${d >= g ? "full" : ""}"><span style="width:${pct}%"></span></div><small><b>${unit(d)}</b> / ${unit(g)} · ${g ? Math.round((d / g) * 100) : 100} %${d >= g ? " ✅" : ""}</small></td>
+      <td><input id="qg_${id}" type="number" min="0" step="any" value="${q.goals[id] ?? ""}" placeholder="${esc(q.goal)}" style="width:110px"></td>
+      <td><div class="row" style="flex-wrap:nowrap"><input id="qa_${id}" type="number" min="0" step="any" placeholder="Qté" style="width:80px"><input id="qn_${id}" placeholder="Note (optionnel)" style="min-width:120px"><button class="icon" title="Ajouter" data-a="qadd" data-u="${id}" data-s="1">➕</button><button class="icon" title="Retirer" data-a="qadd" data-u="${id}" data-s="-1">➖</button></div></td>
+      <td><button class="btn ghost sm" data-a="qset" data-u="${id}">✏️ Total</button></td></tr>`;
+    }).join("")}</table></div>` : '<div class="empty">Aucun employé. Définis le rôle Employés (page Salons & rôles) ou ajoute quelqu\'un ci-dessous.</div>'}
+    <div class="row" style="margin-top:14px"><div style="flex:1;min-width:220px">${memSel("q_addm", others, "— Ajouter un membre à la liste —")}</div><button class="btn ghost" data-a="qextra">Ajouter</button></div>
+    <div class="actions"><button class="btn bad" data-a="qreset">🗓️ Nouvelle semaine (bilan + remise à zéro)</button><button class="btn" data-a="saveQuota">Enregistrer réglages et objectifs</button></div>
+  </div>`;
+};
+ACT.saveQuota = () => {
+  const goals = {};
+  for (const id of quotaPeople()) { const x = v("qg_" + id); if (x !== "") goals[id] = Number(x); }
+  return save({ quota: { name: v("q_name"), unit: v("q_unit"), goal: v("q_goal"), managerRoles: M("m_qmanagers"), goals } });
+};
+ACT.qadd = (b) => { const id = b.dataset.u, n = Number(v("qa_" + id)); if (!n) return toast("Indique une quantité.", "err"); return act("quota-add", { userId: id, amount: n * +b.dataset.s, note: v("qn_" + id) }); };
+ACT.qset = (b) => { const id = b.dataset.u; const x = prompt(`Nouveau total pour ${memName(id)} :`, doneOf(id)); if (x === null) return; return act("quota-set", { userId: id, value: x.replace(",", ".") }); };
+ACT.qextra = () => { const id = v("q_addm"); if (!id) return; (S.edit.extra ||= []).push(id); render(); };
+ACT.qreset = () => { if (confirm("Poster le bilan de la semaine puis remettre tous les quotas à zéro ?")) return act("quota-reset"); };
+
+/* --- Service --- */
+PAGE.service = () => {
+  const s = C().service, now = Date.now();
+  const active = Object.entries(s.active);
+  const ids = [...new Set([...Object.keys(s.totals), ...Object.keys(s.active), ...S.d.members.filter((m) => m.employee).map((m) => m.id)])];
+  const rows = ids.map((id) => [id, (s.totals[id] || 0) + (s.active[id] ? now - s.active[id] : 0)]).sort((a, b) => b[1] - a[1]);
+  return head("🕒 Service & heures", "Pointeuse des employés : qui est en service et heures cumulées de la semaine.") + `
+  <div class="split"><div class="card"><h2>🟢 En service (${active.length})</h2>
+    ${active.length ? `<table>${active.map(([id, t]) => `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'">${esc(memName(id))}</div></td><td class="muted">depuis ${fmtH(now - t)}</td><td style="text-align:right"><button class="btn bad sm" data-a="svcStop" data-u="${id}">Forcer la fin</button></td></tr>`).join("")}</table>` : '<div class="empty">Personne n\'est en service.</div>'}
+  </div>
+  <div class="card"><h2>📨 Publier la pointeuse</h2><p class="muted">Boutons « Prendre son service », « Fin de service », « Ma fiche ».</p>
+    ${F("Salon", chSel("sp_channel", "", { kinds: ["text"], none: "— Choisir —" }))}
+    <div class="actions"><button class="btn" data-a="servicePanel">📨 Publier</button></div>
+  </div></div>
+  <div class="card"><h2>📊 Heures cumulées</h2><p class="muted">Clique sur « Modifier » pour corriger un oubli de pointage.</p>
+    ${rows.length ? `<div class="tw"><table><tr><th>#</th><th>Employé</th><th>Heures</th><th></th></tr>${rows.map(([id, ms], n) => `<tr><td>${["🥇", "🥈", "🥉"][n] ?? n + 1}</td><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'">${esc(memName(id))} ${s.active[id] ? '<span class="pill on">en service</span>' : ""}</div></td><td><b>${fmtH(ms)}</b></td><td style="text-align:right"><button class="btn ghost sm" data-a="svcSet" data-u="${id}">✏️ Modifier</button></td></tr>`).join("")}</table></div>` : '<div class="empty">Aucune heure enregistrée.</div>'}
+    <div class="actions"><button class="btn bad" data-a="svcReset">🗓️ Nouvelle semaine (bilan + remise à zéro)</button></div>
+  </div>`;
+};
+ACT.svcStop = (b) => { if (confirm(`Terminer le service de ${memName(b.dataset.u)} ?`)) return act("service-stop", { userId: b.dataset.u }); };
+ACT.svcSet = (b) => { const id = b.dataset.u; const cur = ((C().service.totals[id] || 0) / 3600000).toFixed(2); const x = prompt(`Heures de ${memName(id)} (ex : 4.5 = 4 h 30) :`, cur); if (x === null) return; return act("service-set", { userId: id, hours: x.replace(",", ".") }); };
+ACT.svcReset = () => { if (confirm("Poster le bilan puis remettre toutes les heures à zéro ?")) return act("service-reset"); };
+ACT.servicePanel = () => act("service-panel", { channelId: v("sp_channel") }, { reload: false });
+
+/* --- Recrutement --- */
+PAGE.recrutement = () => {
+  const c = C().company;
+  const miss = [!c.applicationsChannel && "salon des candidatures", !c.recruiterRole && "rôle recruteurs", !c.employeeRole && "rôle employés (donné à l'embauche)"].filter(Boolean);
+  return head("💼 Recrutement", "Panneau « Postuler » : formulaire, puis Accepter / Refuser par les recruteurs.") + `
+  <div class="card"><div class="row" style="justify-content:space-between">${SW("rc_open", c.recruitmentOpen, "Candidatures ouvertes", "Si fermé, le bouton Postuler affiche un message d'attente", 'data-mod="company.recruitmentOpen"')}
+    <div class="muted">Candidatures → <b>${esc(chName(c.applicationsChannel))}</b> · Pingé : <b>${esc(roleById(c.recruiterRole)?.name ?? "—")}</b> · À l'embauche : <b>${esc(roleById(c.employeeRole)?.name ?? "—")}</b></div></div>
+    ${miss.length ? `<div class="note warn" style="margin-top:14px">À compléter : ${miss.join(", ")}. <a data-go="salons" style="cursor:pointer">Page Salons & rôles →</a></div>` : ""}
+  </div>
+  <div class="split"><div class="card"><h2>📨 Publier le panneau</h2>
+    ${F("Salon", chSel("rp_channel", "", { kinds: ["text"], none: "— Choisir —" }))}<div style="height:14px"></div>
+    ${F("Postes recherchés", I("rp_postes", "Cuisinier, Serveur, Livreur", 'maxlength="300"'), "Séparés par des virgules")}<div style="height:14px"></div>
+    ${F("Texte", T("rp_desc", "", 5, 'maxlength="2000" placeholder="Vide = texte par défaut"'))}<div style="height:14px"></div>
+    ${F("Bannière perso (lien)", I("rp_image", "", 'placeholder="Vide = bannière générée"'))}
+    <div class="actions"><button class="btn" data-a="recruitPanel">📨 Publier</button></div>
+  </div><div class="card"><h2>👀 Aperçu</h2><div id="rprev"></div></div></div>`;
+};
+AFTER.recrutement = () => {
+  S.live = () => {
+    const b = C().brand, postes = v("rp_postes").trim();
+    el("rprev").innerHTML = embed({
+      author: `${b.name} • Recrutement`, title: `💼 Rejoins l'équipe ${b.name}`,
+      desc: v("rp_desc").replaceAll("\\n", "\n") || `Tu es motivé, sérieux et disponible ? **${b.name}** cherche de nouveaux talents !\n\n> 📝 Clique sur **Postuler** et remplis le formulaire\n> ⏳ Notre équipe étudie chaque candidature\n> 📬 Tu reçois la réponse en message privé`,
+      fields: postes ? [{ name: "📋 Postes recherchés", value: postes.split(",").map((p) => "• " + p.trim()).join("\n") }] : [],
+      image: isUrl(v("rp_image")) ? `<img src="${esc(v("rp_image"))}">` : bnr("On recrute !", postes ? `Postes : ${postes}` : `Rejoins l'équipe ${b.name}`),
+      after: `<div class="dbtns"><span class="dbtn">📝 Postuler</span></div>`,
+    });
+  };
+};
+ACT.recruitPanel = () => act("recruit-panel", { channelId: v("rp_channel"), postes: v("rp_postes"), description: v("rp_desc").replaceAll("\\n", "\n"), image: v("rp_image") }, { reload: false });
+
+/* --- Annonce --- */
+const STYLES = { info: ["📢", "Annonce"], important: ["🚨", "Annonce importante"], evenement: ["🎉", "Événement"], maj: ["🛠️", "Mise à jour"], recrutement: ["📋", "Recrutement"], sondage: ["📊", "Sondage"] };
+PAGE.annonces = () => head("📢 Annonce", "Écris, prévisualise et publie une annonce aux couleurs de l'entreprise.") + `
+  <div class="split"><div class="card">
+    <div class="grid g2">${F("Salon", chSel("a_channel", "", { none: "— Choisir —" }))}${F("Style", `<select id="a_style">${Object.entries(STYLES).map(([k, [e, l]]) => `<option value="${k}">${e} ${l}</option>`).join("")}</select>`)}</div><div style="height:14px"></div>
+    ${F("Titre", I("a_title", "", 'maxlength="256" placeholder="Grande soirée raclette ce samedi !"'))}<div style="height:14px"></div>
+    ${F("Contenu", T("a_content", "", 8, 'maxlength="4000" placeholder="**Gras**, *italique*, > citation…"'))}<div style="height:14px"></div>
+    ${F("Signature", I("a_sign", "", 'maxlength="100" placeholder="L\'équipe Tartifella (optionnel)"'))}<hr>
+    ${F("Rôles à mentionner", multi("m_ping", [], { max: 5 }))}<div style="height:12px"></div>
+    <div class="grid g2">${SW("a_everyone", false, "Mentionner @everyone")}${SW("a_react", false, "Ajouter ✅ / ❌ (sondage)")}</div><hr>
+    <div class="grid g2">${SW("a_banner", true, "Bannière générée avec le titre")}${F("Sous-titre de la bannière", I("a_sub", "", 'maxlength="90"'))}</div><div style="height:14px"></div>
+    <div class="grid g2">${F("Image perso (remplace la bannière)", I("a_image", "", 'placeholder="https://…"'))}${F("Miniature (en haut à droite)", I("a_thumb", "", 'placeholder="https://…"'))}</div><div style="height:14px"></div>
+    <div class="grid g2">${F("Texte du bouton lien", I("a_btn", "", 'maxlength="80" placeholder="Optionnel"'))}${F("Lien du bouton", I("a_url", "", 'placeholder="https://…"'))}</div>
+    <div class="actions"><button class="btn" data-a="publishAnnonce">📢 Publier l'annonce</button></div>
+  </div><div class="sticky"><div class="card"><h2>👀 Aperçu</h2><div id="aprev"></div></div></div></div>`;
+AFTER.annonces = () => {
+  S.live = () => {
+    const b = C().brand, [e, l] = STYLES[v("a_style")] || STYLES.info, t = v("a_title") || "Titre de l'annonce";
+    const pings = [ck("a_everyone") ? "@@everyone@@" : "", ...M("m_ping").map((r) => `@@${roleById(r)?.name ?? "rôle"}@@`)].filter(Boolean).join(" ");
+    el("aprev").innerHTML = embed({
+      content: pings, author: `${b.name} • ${e} ${l}`, title: t, desc: v("a_content") || "*Le contenu de l'annonce apparaîtra ici.*", thumb: isUrl(v("a_thumb")) ? v("a_thumb") : null,
+      image: isUrl(v("a_image")) ? `<img src="${esc(v("a_image"))}">` : ck("a_banner") ? bnr(t, v("a_sub"), `${b.name} • ${l}`) : "",
+      footer: v("a_sign") ? "— " + esc(v("a_sign")) : `Publié par l'équipe • ${esc(b.name)}`,
+      after: (v("a_btn") && isUrl(v("a_url")) ? `<div class="dbtns"><span class="dbtn g">${esc(v("a_btn"))} ↗</span></div>` : "") + (ck("a_react") ? '<div class="react"><span>✅ 1</span><span>❌ 1</span></div>' : ""),
+    });
+  };
+};
+ACT.publishAnnonce = async () => {
+  if (ck("a_everyone") && !confirm("Mentionner @everyone ?")) return;
+  await act("annonce", { channelId: v("a_channel"), style: v("a_style"), title: v("a_title"), content: v("a_content"), signature: v("a_sign"), roles: M("m_ping"), everyone: ck("a_everyone"), reactions: ck("a_react"), banner: ck("a_banner"), subtitle: v("a_sub"), image: v("a_image"), thumb: v("a_thumb"), btnText: v("a_btn"), btnUrl: v("a_url") }, { reload: false });
+};
+
+/* --- Ouverture --- */
+const STATES = { ouvert: ["🟢", "Ouvert", "est ouvert !", "Nos équipes vous attendent, venez vous régaler !"], ferme: ["🔴", "Fermé", "est fermé", "Merci pour votre visite, à très vite !"], pause: ["🟠", "En pause", "est en pause", "Petite pause, on revient dans quelques minutes."], livraison: ["🛵", "Livraisons", "livre en ville", "Les livraisons sont ouvertes : commandez via un ticket !"], evenement: ["🎉", "Événement", "organise un événement", "Venez nombreux !"] };
+PAGE.ouverture = () => {
+  S.edit.st ??= "ouvert";
+  const c = C().company;
+  return head("🟢 Ouverture / fermeture", "Annonce le statut de l'entreprise, avec ping du rôle clients.") + `
+  <div class="split"><div class="card">
+    <div class="statusbtns">${Object.entries(STATES).map(([k, [e, l]]) => `<button data-a="setSt" data-k="${k}" class="${S.edit.st === k ? "on" : ""}"><span>${e}</span>${l}</button>`).join("")}</div><div style="height:16px"></div>
+    ${F("Message", T("o_msg", "", 3, 'maxlength="1500" placeholder="Vide = texte par défaut du statut"'))}<div style="height:14px"></div>
+    <div class="grid g2">${F("📍 Lieu", I("o_lieu", "", 'maxlength="100" placeholder="Vespucci Beach"'))}${F("🕒 Horaires", I("o_hor", "", 'maxlength="100" placeholder="Jusqu\'à 23h"'))}</div><div style="height:14px"></div>
+    ${F("Salon", chSel("o_channel", c.statusChannel, { none: "— Choisir —" }))}<div style="height:14px"></div>
+    ${SW("o_ping", true, "Mentionner le rôle clients", c.clientRole ? esc(roleById(c.clientRole)?.name ?? "") : "Aucun rôle clients défini")}
+    <div class="actions"><button class="btn" data-a="publishStatus">📢 Publier le statut</button></div>
+  </div><div class="sticky"><div class="card"><h2>👀 Aperçu</h2><div id="oprev"></div></div></div></div>`;
+};
+AFTER.ouverture = () => {
+  S.live = () => {
+    const b = C().brand, [e, , t, txt] = STATES[S.edit.st], cr = C().company.clientRole;
+    const lieu = v("o_lieu"), hor = v("o_hor");
+    el("oprev").innerHTML = embed({
+      content: ck("o_ping") && cr ? `@@${roleById(cr)?.name ?? "Clients"}@@` : "", author: `${b.name} • Statut`, title: `${e} ${b.name} ${t}`, desc: v("o_msg") || txt,
+      fields: [lieu && { name: "📍 Lieu", value: lieu, inline: true }, hor && { name: "🕒 Horaires", value: hor, inline: true }].filter(Boolean),
+      image: bnr(`${b.name} ${t}`, [lieu, hor].filter(Boolean).join(" • ") || txt),
+    });
+  };
+};
+ACT.setSt = (b) => { S.edit.st = b.dataset.k; document.querySelectorAll(".statusbtns button").forEach((x) => x.classList.toggle("on", x.dataset.k === S.edit.st)); S.live?.(); };
+ACT.publishStatus = () => act("ouverture", { statut: S.edit.st, message: v("o_msg"), lieu: v("o_lieu"), horaires: v("o_hor"), channelId: v("o_channel"), ping: ck("o_ping") }, { reload: false });
+
+/* --- Menu de rôles --- */
+PAGE.rolemenu = () => head("🎭 Menu de rôles", "Un message à boutons : les membres choisissent eux-mêmes leurs rôles (max 10).") + `
+  <div class="split"><div class="card">
+    ${F("Salon", chSel("rm_channel", "", { kinds: ["text"], none: "— Choisir —" }))}<div style="height:14px"></div>
+    ${F("Titre", I("rm_title", "Choisis tes rôles", 'maxlength="256"'))}<div style="height:14px"></div>
+    ${F("Texte", T("rm_desc", "", 3, 'maxlength="2000" placeholder="Vide = « Clique sur un bouton pour obtenir ou retirer le rôle. »"'))}<div style="height:14px"></div>
+    ${F("Rôles proposés", multi("m_rm", [], { max: 10, assignable: true }), "Seuls les rôles sous celui du bot sont proposés")}<div style="height:14px"></div>
+    ${F("Bannière perso (lien)", I("rm_image", "", 'placeholder="Vide = bannière générée"'))}
+    <div class="actions"><button class="btn" data-a="publishRm">📨 Publier</button></div>
+  </div><div class="card"><h2>👀 Aperçu</h2><div id="rmprev"></div></div></div>`;
+AFTER.rolemenu = () => {
+  S.live = () => {
+    const roles = M("m_rm").map(roleById).filter(Boolean), t = v("rm_title") || "Titre";
+    el("rmprev").innerHTML = embed({
+      author: `${C().brand.name} • Rôles`, title: t, desc: (v("rm_desc") || "Clique sur un bouton pour **obtenir** ou **retirer** le rôle.") + "\n\n" + roles.map((r) => `🔹 @@${r.name}@@`).join("\n"),
+      image: isUrl(v("rm_image")) ? `<img src="${esc(v("rm_image"))}">` : bnr(t, "Clique sur les boutons pour choisir tes rôles"),
+      after: roles.length ? `<div class="dbtns">${roles.map((r) => `<span class="dbtn">${esc(r.name)}</span>`).join("")}</div>` : "",
+    });
+  };
+};
+ACT.publishRm = () => act("rolemenu", { channelId: v("rm_channel"), title: v("rm_title"), description: v("rm_desc").replaceAll("\\n", "\n"), roles: M("m_rm"), image: v("rm_image") }, { reload: false });
+
+/* --- actions générales --- */
+ACT.reload = async () => { await load(); S.multi = {}; S.edit = {}; render(); toast("Données actualisées."); };
+ACT.logout = async () => { try { await api("POST", "/api/logout"); } catch {} TOKEN = null; try { localStorage.removeItem("tf_token"); } catch {} showLogin(); };
+
+/* ---------------- événements ---------------- */
+document.addEventListener("click", async (e) => {
+  const g = e.target.closest("[data-go]");
+  if (g) { e.preventDefault(); return go(g.dataset.go); }
+  const rm = e.target.closest("[data-mrm]");
+  if (rm) { const m = S.multi[rm.dataset.mrm]; m.vals = m.vals.filter((x) => x !== rm.dataset.v); drawMulti(rm.dataset.mrm); return S.live?.(); }
+  const ins = e.target.closest("[data-ins]");
+  if (ins) { const t = el(ins.dataset.ins); const p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + ins.textContent + t.value.slice(t.selectionEnd ?? p); t.focus(); t.selectionStart = t.selectionEnd = p + ins.textContent.length; return S.live?.(); }
+  const b = e.target.closest("[data-a]");
+  if (!b || !ACT[b.dataset.a]) return;
+  e.preventDefault();
+  b.classList.add("busy");
+  try { await ACT[b.dataset.a](b); } catch (err) { toast(err.message, "err"); } finally { b.classList.remove("busy"); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
+  if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
+  S.live?.();
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t.id === "guildSel") { S.gid = t.value; try { localStorage.setItem("tf_gid", S.gid); } catch {} $("#main").innerHTML = '<div class="loading">Chargement…</div>'; try { await load(); go(S.page); } catch (err) { toast(err.message, "err"); } return; }
+  if (t.dataset.madd) { if (t.value) { S.multi[t.dataset.madd].vals.push(t.value); drawMulti(t.dataset.madd); } return S.live?.(); }
+  if (t.dataset.mod) {
+    const [sec, key] = t.dataset.mod.split(".");
+    try { await api("PUT", `/api/guild/${S.gid}`, { [sec]: { [key]: t.checked } }); C()[sec][key] = t.checked; toast(`${t.closest("label").innerText.trim()} : ${t.checked ? "activé" : "désactivé"}`); } catch (err) { t.checked = !t.checked; toast(err.message, "err"); }
+    return;
+  }
+  if (t.dataset.cat !== undefined || t.dataset.item !== undefined) return;
+  S.live?.();
+});
+
+/* ---------------- démarrage ---------------- */
+function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); setTimeout(() => $("#pw").focus(), 50); }
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#lerr").textContent = "";
+  try { const j = await api("POST", "/api/login", { password: $("#pw").value }); TOKEN = j.token; try { localStorage.setItem("tf_token", TOKEN); } catch {} $("#pw").value = ""; start(); } catch (err) { $("#lerr").textContent = err.message; }
+});
+async function start() {
+  if (!TOKEN) return showLogin();
+  let j;
+  try { j = await api("GET", "/api/guilds"); } catch (err) { showLogin(); $("#lerr").textContent = err.message; return; }
+  S.guilds = j.guilds;
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  if (!S.guilds.length) { $("#main").innerHTML = '<div class="card empty">Le bot n\'est sur aucun serveur Discord pour le moment.</div>'; return; }
+  let saved = null; try { saved = localStorage.getItem("tf_gid"); } catch {}
+  S.gid = S.guilds.find((g) => g.id === saved)?.id || S.guilds[0].id;
+  $("#guildSel").innerHTML = S.guilds.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  $("#guildSel").value = S.gid;
+  const hp = location.hash.slice(1);
+  if (PAGE[hp]) S.page = hp;
+  try { await load(); go(S.page); } catch (err) { $("#main").innerHTML = `<div class="card empty">${esc(err.message)}</div>`; }
+}
+start();
+</script>
+</body>
+</html>
