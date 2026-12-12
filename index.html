@@ -802,7 +802,7 @@ async function start() {
   try { j = await api("GET", "/api/guilds"); } catch (err) { showLogin(); $("#lerr").textContent = err.message; return; }
   S.guilds = j.guilds;
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
-  if (!S.guilds.length) { $("#main").innerHTML = '<div class="card empty">Le bot n\'est sur aucun serveur Discord pour le moment.</div>'; return; }
+  if (!S.guilds.length) { $("#main").innerHTML = '<div class="card"><h2>🔌 Le bot n\'a encore rien envoyé</h2><p class="muted">Le site attend que le bot envoie ses serveurs Discord dans Supabase. Vérifie que :</p><ul class="muted"><li>le bot est allumé avec le <b>nouveau index.js</b> ;</li><li>ses variables contiennent <code>SUPABASE_URL</code> et <code>SUPABASE_SECRET_KEY</code> (les mêmes que le site) ;</li><li>ses logs affichent <code>🌐 Site de gestion : connecté via Supabase</code>.</li></ul><p class="muted">Ensuite, recharge cette page (le bot envoie ses infos au démarrage puis chaque minute).</p></div>'; return; }
   let saved = null; try { saved = localStorage.getItem("tf_gid"); } catch {}
   S.gid = S.guilds.find((g) => g.id === saved)?.id || S.guilds[0].id;
   $("#guildSel").innerHTML = S.guilds.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
