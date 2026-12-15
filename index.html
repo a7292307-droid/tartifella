@@ -80,7 +80,7 @@ code{font-family:Consolas,"Cascadia Mono",monospace}
 .list-row{display:grid;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1532;margin-bottom:10px}
 .catrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto}
 .graderow{grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,.8fr)) minmax(0,1fr) repeat(2,minmax(0,.8fr)) auto}
-.itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 100px 120px minmax(0,1.4fr) auto}
+.itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 110px minmax(0,1.5fr) auto}
 @media(max-width:1050px){.catrow,.itemrow,.graderow{grid-template-columns:1fr 1fr}}
 .tools{display:flex;gap:4px}
 .icon{all:unset;cursor:pointer;width:32px;height:36px;display:grid;place-items:center;border-radius:8px;background:#16244d}.icon:hover{background:#1d2f63}.icon.del:hover{background:#7f1d1d}
@@ -124,12 +124,55 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .dbtns{display:flex;gap:8px;margin:8px 0 0 50px;flex-wrap:wrap}.dbtn{background:#5865f2;color:#fff;border-radius:4px;padding:6px 14px;font-size:13px;font-weight:500}.dbtn.g{background:#4e5058}
 .selmock{background:#1e1f22;border-radius:4px;padding:10px 12px;color:#949ba4;margin:8px 0 0 50px;font-size:14px;max-width:520px;display:flex;justify-content:space-between}
 .react{margin:6px 0 0 50px;display:flex;gap:6px}.react span{background:#2b2d31;border:1px solid #3f4147;border-radius:8px;padding:2px 8px;font-size:13px}
-/* login */
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login .box{width:min(400px,100%);text-align:center}
-.login .logo{width:72px;height:72px;font-size:38px;margin:0 auto 14px;border-radius:20px}
-.login form{display:flex;flex-direction:column;gap:12px;margin-top:22px;text-align:left}
-#lerr{color:#fca5a5;min-height:20px;font-size:13px}
+/* login futuriste */
+.login{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:hidden;background:#02040d;z-index:10}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.aurora{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;animation:float 18s ease-in-out infinite alternate}
+.a1{width:55vw;height:55vw;left:-15vw;top:-20vw;background:radial-gradient(circle,#1d4ed8,transparent 65%)}
+.a2{width:45vw;height:45vw;right:-12vw;top:10vh;background:radial-gradient(circle,#06b6d4,transparent 65%);animation-duration:23s}
+.a3{width:40vw;height:40vw;left:30vw;bottom:-25vw;background:radial-gradient(circle,#7c3aed,transparent 65%);animation-duration:27s}
+@keyframes float{to{transform:translate(6vw,4vh) scale(1.15)}}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:55%;background-image:linear-gradient(rgba(96,165,250,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.35) 1px,transparent 1px);background-size:60px 60px;transform:perspective(500px) rotateX(62deg);transform-origin:top;animation:grid 3s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 35%,#000)}
+@keyframes grid{to{background-position:0 60px,0 0}}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.scan:after{content:"";position:absolute;left:0;right:0;height:120px;background:linear-gradient(180deg,transparent,rgba(96,165,250,.12),transparent);animation:sweep 6s linear infinite}
+@keyframes sweep{from{top:-120px}to{top:100%}}
+.hud{position:absolute;font:600 11px/1.6 Consolas,"Cascadia Mono",monospace;letter-spacing:.18em;color:#60a5fa99;text-transform:uppercase}
+.hud.tl{top:22px;left:26px}.hud.tr{top:22px;right:26px}.hud.bl{bottom:22px;left:26px}.hud.br{bottom:22px;right:26px}
+.blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;margin-right:6px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+.lbox{position:relative;width:min(430px,100%);padding:2px;border-radius:24px;isolation:isolate}
+.lring{position:absolute;inset:0;border-radius:24px;padding:2px;background:conic-gradient(from var(--a),#22d3ee,#3b82f6,#7c3aed,#22d3ee);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite;filter:drop-shadow(0 0 12px #3b82f6aa)}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+.lcard{position:relative;border-radius:22px;padding:40px 34px 30px;background:linear-gradient(160deg,rgba(15,26,60,.78),rgba(4,8,24,.82));backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff14;text-align:center}
+.hex{width:84px;height:94px;margin:0 auto 18px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#22d3ee,#2563eb 55%,#7c3aed);animation:pulse 3s ease-in-out infinite;position:relative}
+.hex span{font-size:40px;filter:drop-shadow(0 4px 10px #0008)}
+@keyframes pulse{50%{filter:drop-shadow(0 0 22px #3b82f6) brightness(1.15)}}
+.ltitle{position:relative;font:900 34px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;background:linear-gradient(90deg,#e0f2fe,#93c5fd,#e0f2fe);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #3b82f655}
+.ltitle:before,.ltitle:after{content:attr(data-text);position:absolute;inset:0;color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text}
+.ltitle:before{animation:glitch 4s infinite;color:#22d3ee55}.ltitle:after{animation:glitch 4s .15s infinite reverse;color:#7c3aed55}
+@keyframes glitch{0%,92%,100%{transform:none;opacity:0}93%{transform:translate(3px,-1px);opacity:1}95%{transform:translate(-3px,1px);opacity:1}97%{transform:translate(1px,2px);opacity:1}}
+.lsub{margin:12px 0 28px;font:600 12px Consolas,monospace;letter-spacing:.22em;color:#7dd3fc;min-height:16px;text-transform:uppercase}
+.caret{display:inline-block;width:8px;height:14px;background:#22d3ee;vertical-align:-2px;margin-left:4px;animation:bl 1s steps(1) infinite}
+.login form{display:flex;flex-direction:column;gap:14px;text-align:left}
+.lfield{position:relative;display:flex;flex-direction:column;gap:8px}
+.lfield span{font:700 11px Consolas,monospace;letter-spacing:.25em;color:#93c5fd}
+.lfield input{background:rgba(2,6,23,.6);border:1px solid #1e3a8a;border-radius:12px;padding:14px 16px;font:600 16px Consolas,monospace;letter-spacing:.2em;color:#e0f2fe;caret-color:#22d3ee}
+.lfield input:focus{border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee22,0 0 24px #22d3ee33}
+.lfield b{position:absolute;left:12px;right:12px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);transform:scaleX(0);transition:.35s}
+.lfield input:focus+b{transform:scaleX(1)}
+.lbtn{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:15px;border-radius:12px;font:800 13px "Segoe UI",sans-serif;letter-spacing:.22em;color:#fff;background:linear-gradient(90deg,#2563eb,#7c3aed);box-shadow:0 10px 30px #2563eb55,inset 0 1px 0 #ffffff33;transition:.2s}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 14px 40px #7c3aed66}
+.lbtn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:shine 2.8s infinite}
+@keyframes shine{to{left:130%}}
+.lbtn.busy span:after{content:" ···"}
+#lerr{color:#fda4af;min-height:18px;font:600 13px Consolas,monospace;letter-spacing:.05em}
+.lhint{color:#64748b;font-size:12px;text-align:center}.lhint code{color:#93c5fd}
+.lcard.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(max-width:600px){.hud{display:none}.ltitle{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.login *,.login *:before,.login *:after{animation:none!important}}
 #toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
 .toast{background:#0f1a38;border:1px solid var(--line);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px #0009;max-width:400px;animation:tin .2s}
 .toast.err{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
@@ -150,16 +193,27 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 </head>
 <body>
 <div id="login" class="login hidden">
-  <div class="box card">
-    <div class="logo">🧀</div>
-    <h1>Site de gestion</h1>
-    <p class="muted" style="margin:0">Configuration du bot Tartifella</p>
-    <form id="loginForm">
-      <label class="f"><span>Mot de passe</span><input id="pw" type="password" autocomplete="current-password" required></label>
-      <div id="lerr"></div>
-      <button class="btn" type="submit">Se connecter</button>
-      <small class="muted">Le mot de passe se règle dans le fichier <code>.env</code> du bot (<code>PANEL_PASSWORD=</code>).</small>
-    </form>
+  <canvas id="stars"></canvas>
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+  <div class="floor"></div>
+  <div class="scan"></div>
+  <div class="hud tl">SYS://TARTIFELLA<br><span id="hudclock">--:--:--</span></div>
+  <div class="hud tr"><span class="blink"></span> LIAISON BOT · SUPABASE</div>
+  <div class="hud bl">SECURE NODE 04 · AES-256</div>
+  <div class="hud br">v2.0 · LOS SANTOS</div>
+  <div class="lbox">
+    <div class="lring"></div>
+    <div class="lcard">
+      <div class="hex"><span>🧀</span></div>
+      <div class="ltitle" data-text="TARTIFELLA">TARTIFELLA</div>
+      <div class="lsub"><span id="typed"></span><i class="caret"></i></div>
+      <form id="loginForm" autocomplete="on">
+        <label class="lfield"><span>CODE D'ACCÈS</span><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••••"><b></b></label>
+        <div id="lerr"></div>
+        <button class="lbtn" type="submit"><span>INITIALISER LA CONNEXION</span></button>
+        <small class="lhint">Mot de passe : <code>SITE_PASSWORD</code> dans les variables de l'hébergeur.</small>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -289,7 +343,7 @@ const varsBar = (target) => `<div class="vars muted" style="font-size:12px">Vari
 const NAV = [
   ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
-  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
+  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
@@ -550,7 +604,7 @@ ACT.closeTicket = (b) => { if (confirm("Fermer ce ticket ? Le salon sera supprim
 PAGE.carte = () => {
   S.edit.items ??= clone(C().menu.items);
   return head("🍽️ La carte", "Produits, prix et catégories. Publie ensuite la carte dans un salon.") + `
-  <div class="card"><h2>📋 Produits (<span id="icount">${S.edit.items.length}</span>)</h2><p class="muted">Ce sont aussi les menus vendus dans <code>/quota</code>. « Payé / pièce » = ce que touche l'employé par menu vendu (vide = commission de ${esc(C().pay.commission)} % du prix). 25 menus max.</p>
+  <div class="card"><h2>📋 Produits (<span id="icount">${S.edit.items.length}</span>)</h2><p class="muted">Ce sont aussi les menus vendus dans <code>/quota</code>. Ce que touche l'employé par menu vendu dépend de son grade (page <a data-go="paie" style="cursor:pointer">Paie & grades</a>). 25 menus max.</p>
     <datalist id="catlist"></datalist><div id="items"></div>
     <div class="actions"><button class="btn ghost" data-a="sortItems">↕ Trier par catégorie</button><button class="btn ghost" data-a="addItem">+ Ajouter un produit</button><button class="btn" data-a="saveMenu">Enregistrer la carte</button></div>
   </div>
@@ -570,7 +624,6 @@ function drawItems() {
     ${F("Produit", `<input data-item="${i}" data-k="name" value="${esc(x.name)}" maxlength="60" placeholder="Tartiflette maison">`)}
     ${F("Catégorie", `<input data-item="${i}" data-k="category" value="${esc(x.category)}" maxlength="40" list="catlist" placeholder="🍽️ Plats">`)}
     ${F("Prix ($)", `<input data-item="${i}" data-k="price" type="number" min="0" step="any" value="${esc(x.price)}">`)}
-    ${F("Payé / pièce", `<input data-item="${i}" data-k="pay" type="number" min="0" step="any" value="${esc(x.pay ?? "")}" placeholder="${esc(C().pay.commission)} %" title="Montant versé à l'employé par pièce vendue. Vide = commission">`)}
     ${F("Description", `<input data-item="${i}" data-k="description" value="${esc(x.description || "")}" maxlength="120" placeholder="Optionnel">`)}
     <div class="tools"><button class="icon del" title="Supprimer" data-a="delItem" data-i="${i}">🗑️</button></div>
   </div>`).join("") : '<div class="empty">La carte est vide.</div>';
@@ -822,6 +875,9 @@ AFTER.support = () => {
   el('tk_text')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('[data-a="replyTk"]').click(); } });
 };
 
+const DEF_GRADES = [{ id: 'stagiaire', name: 'Stagiaire', priceBefore: 8, priceAfter: 10, roleId: null, promoteAtPct: 200, promoteStreak: 2 }, { id: 'novice', name: 'Novice', priceBefore: 10, priceAfter: 12, roleId: null, promoteAtPct: 250, promoteStreak: 3 }, { id: 'experimente', name: 'Expérimenté', priceBefore: 12, priceAfter: 15, roleId: null, promoteAtPct: 0, promoteStreak: 4 }, { id: 'chef', name: "Chef d'équipe", priceBefore: 15, priceAfter: 18, roleId: null, promoteAtPct: 0, promoteStreak: 0 }];
+const payGrades = () => (Array.isArray(C().pay.grades) && C().pay.grades.length && C().pay.grades[0].priceBefore !== undefined ? C().pay.grades : DEF_GRADES);
+const gradeIdOf = (uid) => { const g = C().pay.staff?.[uid]?.grade; return payGrades().some((x) => x.id === g) ? g : payGrades()[0].id; };
 /* --- Employés & dossiers --- */
 const DSTATUS = { candidat: ['', '⏳ Candidat'], employe: ['on', '✅ Employé'], refuse: ['off', '✖️ Refusé'], parti: ['off', '🚪 Parti'] };
 PAGE.employes = () => {
@@ -831,14 +887,15 @@ PAGE.employes = () => {
   const s = c.service;
   return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
   <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Dossiers (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
-    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th></th></tr>${list.map(([uid, d]) => {
+    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th></th></tr>${list.map(([uid, d]) => {
       const st = DSTATUS[d.status] || ['', d.status];
       const done = doneOf(uid), goal = goalOf(uid);
       const ms = (s.totals[uid] || 0) + (s.active[uid] ? Date.now() - s.active[uid] : 0);
       return `<tr><td><div class="who"><img class="av" src="${esc(memAv(uid))}" onerror="this.style.visibility='hidden'"><div><b>${esc(d.nom || '—')}</b><br><small class="muted">${esc(memName(uid))}${d.infos ? ' · ' + esc(d.infos) : ''}</small></div></div></td>
       <td><span class="pill ${st[0]}">${st[1]}</span>${d.acceptedAt ? `<br><small class="muted">depuis ${new Date(d.acceptedAt).toLocaleDateString('fr-BE')}</small>` : ''}</td>
+      <td><select data-dgrade="${uid}" style="min-width:120px">${payGrades().map((g) => `<option value="${g.id}"${g.id === gradeIdOf(uid) ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
       <td>${chById(d.channelId) ? `<span class="pill">${esc(chName(d.channelId))}</span>` : '<span class="muted">supprimé</span>'}</td>
-      <td>${d.hasId ? `<span class="pill on">✅ Fournie</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
+      <td>${d.idPending && !d.hasId ? `<span class="pill">📸 À valider</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn sm" data-a="dosId" data-u="${uid}" data-ok="1">✅ Valider</button><button class="btn ghost sm" data-a="dosId" data-u="${uid}" data-ok="0">✖️</button></div>` : d.hasId ? `<span class="pill on">✅ Vérifiée</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
       <td style="min-width:130px">${d.status === 'employe' ? `<div class="bar ${done >= goal ? 'full' : ''}"><span style="width:${goal ? Math.min(100, (done / goal) * 100) : 100}%"></span></div><small>${unit(done)} / ${unit(goal)}</small>` : '<span class="muted">—</span>'}</td>
       <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
       <td style="text-align:right">${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Départ</button>` : ''}</td></tr>`;
@@ -854,6 +911,7 @@ ACT.recover = async () => {
   const j = await act('recover');
   if (j.weekTotals?.length) toast(`Chiffre de la semaine affiché sur les fiches (détail des ventes perdu, à ressaisir dans /quota si besoin) : ${j.weekTotals.map((w) => `${w.nom} ${num(w.done)} $`).join(', ')}`, 'warn');
 };
+ACT.dosId = (b) => { if (b.dataset.ok === '0' && !confirm('Refuser cette carte d\'identité ? Une nouvelle photo sera demandée.')) return; return act('dossier-id', { userId: b.dataset.u, ok: b.dataset.ok === '1' }); };
 ACT.dosCreate = () => act('dossier-create', { userId: v('dos_user'), nom: v('dos_nom'), infos: v('dos_infos') });
 ACT.dosReask = (b) => { if (confirm('Effacer la photo actuelle et redemander la carte d\'identité ?')) return act('dossier-reask', { userId: b.dataset.u }); };
 ACT.dosDepart = (b) => { const r = prompt(`Départ de ${C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u)} : raison (optionnel)`); if (r === null) return; return act('dossier-depart', { userId: b.dataset.u, raison: r }); };
@@ -864,42 +922,94 @@ ACT.dosPhoto = async (b) => {
 };
 ACT.closeId = () => { el('idview').innerHTML = ''; };
 
-/* --- Paie --- */
+/* --- Paie & grades --- */
 PAGE.paie = () => {
   const c = C(), p = c.pay;
-  const hist = Object.entries(p.history).flatMap(([uid, l]) => l.map((h) => ({ uid, ...h }))).sort((a, b) => b.at - a.at);
+  S.edit.grades ??= clone(payGrades());
+  const rp = Array.isArray(p.rankPrimes) ? p.rankPrimes : [500, 300, 150];
+  const hist = Object.entries(p.history || {}).flatMap(([uid, l]) => (l || []).map((h) => ({ uid, ...h }))).sort((a, b) => b.at - a.at);
   const unpaid = hist.filter((h) => !h.paid);
-  return head('💶 Paie', 'Chaque semaine, une fiche de paie est envoyée dans le dossier de chaque employé : montant par pièce vendue (réglé dans La carte) ou commission sur le chiffre, + prime d\'objectif, + heures de service.') + `
-  <div class="card"><h2>⚙️ Calcul de la paie</h2>
-    <div class="grid g3">${F('Commission (% du chiffre)', I('pay_com', p.commission, 'type="number" min="0" max="100" step="any"'), 'Pour les menus sans montant « par pièce »')}${F(`Prime si objectif atteint (${esc(c.quota.unit || '$')})`, I('pay_bonus', p.bonus, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F(`Salaire par heure de service (${esc(c.quota.unit || '$')})`, I('pay_hour', p.hourly, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}</div>
-    <div class="actions"><a data-go="carte" style="cursor:pointer;margin-right:auto">🍽️ Régler le montant par pièce de chaque menu →</a><button class="btn" data-a="savePay">Enregistrer</button></div>
+  return head('💶 Paie & grades', 'Chaque grade a son prix par menu vendu : un prix jusqu\'au quota, un prix plus élevé une fois le quota atteint. + prime de classement, prime exceptionnelle, retenue. La fiche de paie (en image) arrive dans le dossier de chaque employé.') + `
+  <div class="card"><h2>🎖️ Grades</h2><p class="muted">Dans l'ordre de progression. Le bot <b>propose</b> une promotion vers le grade suivant (production exceptionnelle ou régularité au quota) ; tu valides au moment de l'envoi des fiches. 0 = critère désactivé. Change le grade d'un employé dans <a data-go="employes" style="cursor:pointer">Employés & dossiers</a>.</p>
+    <div id="grades"></div>
+    <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
+    <hr>
+    <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', rp[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', rp[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', rp[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div><div style="height:14px"></div>
+    <div class="grid g3">${F(`Prime si objectif atteint (${esc(c.quota.unit || '$')})`, I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F(`Salaire par heure de service (${esc(c.quota.unit || '$')})`, I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F('Commission sur les ventes libres (%)', I('pay_com', p.commission ?? 0, 'type="number" min="0" max="100" step="any"'), 'Ventes « libres » sans menu')}</div>
+    <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et la paie</button></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
     <div id="week" style="margin-top:14px"><div class="empty">Calcul de la paie…</div></div>
   </div>
   <div class="card"><h2>📚 Fiches de paie ${unpaid.length ? `<span class="pill off">${unpaid.length} à payer</span>` : ''}</h2>
-    ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Semaine du</th><th>Chiffre</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${unit(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
+    ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Grade</th><th>Semaine du</th><th>Chiffre</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${esc(h.grade || '—')}${h.promotion ? `<br><small class="ok">↑ ${esc(h.promotion)}</small>` : ''}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${unit(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
   </div>`;
 };
+function drawGrades() {
+  const gs = S.edit.grades;
+  el('grades').innerHTML = gs.map((g, i) => `<div class="list-row graderow">
+    ${F(`Grade ${i + 1}`, `<input data-grade="${i}" data-k="name" value="${esc(g.name)}" maxlength="40">`)}
+    ${F('$ / menu jusqu\'au quota', `<input data-grade="${i}" data-k="priceBefore" type="number" min="0" step="any" value="${esc(g.priceBefore)}">`)}
+    ${F('$ / menu après quota', `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
+    ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
+    ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : '<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>'}
+    <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
+  </div>`).join('');
+}
+const wkTotal = (r) => { const pr = Number(v('px_' + r.userId)) || 0, t = Number(v('rx_' + r.userId)) || 0; return Math.max(0, Math.round((r.total + pr - t) * 100) / 100); };
 function drawWeek() {
   const w = S.edit.week;
   if (!w) return;
-  el('wkperiod').textContent = `Depuis le ${w.start ? new Date(w.start).toLocaleDateString('fr-BE') : 'début'} · ${w.rows.length} employé(s) · total ${unit(w.total)}`;
-  el('week').innerHTML = w.rows.length ? `<div class="tw"><table><tr><th>Employé</th><th>Chiffre</th><th>Détail</th><th>À verser</th></tr>${w.rows.map((r) => `<tr><td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasDossier ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
-    <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}</td>
-    <td><small>${r.lines.map((l) => `• ${esc(l.label)}${l.ca != null ? ` — CA ${unit(Math.round(l.ca * 100) / 100)}` : ''} → <b>${unit(Math.round(l.pay * 100) / 100)}</b> <span class="muted">(${esc(l.how)})</span>`).join('<br>') || '—'}</small></td>
-    <td><b>${unit(r.total)}</b></td></tr>`).join('')}</table></div>
-    <div class="actions"><span class="muted">Les fiches arrivent dans les dossiers, avec un bouton « Marquer comme payée ». Le récapitulatif est posté dans le journal de service.</span>
-      <button class="btn ghost" data-a="paySend" data-r="0">📄 Envoyer sans remettre à zéro</button><button class="btn" data-a="paySend" data-r="1">🔄 Envoyer les fiches + nouvelle semaine</button></div>` : '<div class="empty">Aucune vente ni heure de service cette semaine.</div>';
+  el('wkperiod').textContent = `Période : ${w.period} · ${w.rows.length} employé(s)`;
+  if (!w.rows.length) { el('week').innerHTML = '<div class="empty">Aucune vente ni heure de service cette semaine.</div>'; return; }
+  el('week').innerHTML = `<div class="tw"><table><tr><th>#</th><th>Employé</th><th>Grade</th><th>Chiffre</th><th>Menus jusqu'au quota</th><th>Après quota</th><th>Autres</th><th>Prime exceptionnelle</th><th>Retenue</th><th>Total</th></tr>${w.rows.map((r) => {
+    const others = (r.rankPrime || 0) + (r.bonus || 0) + (r.hourlyPay || 0) + (r.freePay || 0);
+    const det = [r.rankPrime && `classement ${unit(r.rankPrime)}`, r.bonus && `objectif ${unit(r.bonus)}`, r.hourlyPay && `heures ${unit(Math.round(r.hourlyPay * 100) / 100)}`, r.freePay && `ventes libres ${unit(Math.round(r.freePay * 100) / 100)}`].filter(Boolean).join('<br>');
+    return `<tr>
+    <td>${r.rank ? ['🥇', '🥈', '🥉'][r.rank - 1] || r.rank : '—'}</td>
+    <td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasDossier ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
+    <td>${esc(r.gradeName)}</td>
+    <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}<br><small class="muted">${num(r.pieces)} menu(s)</small></td>
+    <td>${unit(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${unit(r.priceBefore)}</small></td>
+    <td>${unit(r.salaryAfter)}<br><small class="muted">${num(r.after)} × ${unit(r.priceAfter)}</small></td>
+    <td>${others ? `${unit(Math.round(others * 100) / 100)}<br><small class="muted">${det}</small>` : '—'}</td>
+    <td><input id="px_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="pn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
+    <td><input id="rx_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="rn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
+    <td><b id="tot_${r.userId}">${unit(wkTotal(r))}</b></td></tr>`;
+  }).join('')}</table></div>
+    <p style="text-align:right;margin:10px 4px 0">Masse salariale : <b id="wktot" style="font-size:18px">${unit(Math.round(w.rows.reduce((s2, r) => s2 + wkTotal(r), 0) * 100) / 100)}</b></p>
+    <hr><h2>📈 Promotions proposées</h2><p class="muted">Décoche celles que tu refuses. Les promotions validées apparaissent sur la fiche de paie et dans le bilan.</p>
+    ${w.proposals.length ? w.proposals.map((x) => `<div class="list-row" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center">${SW('pa_' + x.userId, true, '')}<div><b>${esc(x.name)}</b> — ${esc(x.fromName)} → <b>${esc(x.toName)}</b><br><small class="muted">${unit(x.done)} de chiffre</small></div><input id="pr_${x.userId}" value="${esc(x.reason)}" maxlength="150" placeholder="Motif"></div>`).join('') : '<div class="empty">Aucune promotion proposée cette semaine.</div>'}
+    <hr><div class="row"><div style="min-width:240px">${memSel('slip_who', w.rows.map((r) => ({ id: r.userId, name: r.name, username: r.name })), '— Aperçu de la fiche de —')}</div><button class="btn ghost" data-a="slipPreview">👁️ Aperçu de la fiche</button></div>
+    <img id="slip_img" class="preview-img hidden" alt="Fiche de paie">
+    <div class="actions"><span class="muted">Les fiches (en image) arrivent dans les dossiers avec un bouton « Marquer comme payée ».</span>
+      <button class="btn ghost" data-a="paySend" data-r="0">📄 Envoyer sans remettre à zéro</button><button class="btn" data-a="paySend" data-r="1">🔄 Envoyer les fiches + nouvelle semaine</button></div>`;
 }
-AFTER.paie = () => { ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
+AFTER.paie = () => { drawGrades(); ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
 ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: false }); S.edit.week = j.week; drawWeek(); };
-ACT.savePay = () => save({ pay: { commission: v('pay_com'), bonus: v('pay_bonus'), hourly: v('pay_hour') } });
+ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
+ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
+ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
+ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), commission: v('pay_com') } }, 'Grades et paie enregistrés ✔');
+function weekExtras() {
+  const extras = {};
+  for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
+  return extras;
+}
+ACT.slipPreview = async () => {
+  const id = v('slip_who') || S.edit.week?.rows[0]?.userId;
+  if (!id) return;
+  const j = await act('payslip-preview', { userId: id, extras: weekExtras()[id] }, { reload: false });
+  const i = el('slip_img'); i.src = j.image; i.classList.remove('hidden');
+};
 ACT.paySend = (b) => {
   const reset = b.dataset.r === '1';
   const w = S.edit.week;
-  if (!confirm(`Envoyer ${w?.rows.length || 0} fiche(s) de paie (total ${unit(w?.total || 0)})${reset ? ' et remettre les quotas et les heures à zéro' : ''} ?`)) return;
-  return act('pay-send', { reset });
+  if (!w || !w.rows.length) return toast('Rien à payer.', 'err');
+  const total = Math.round(w.rows.reduce((s2, r) => s2 + wkTotal(r), 0) * 100) / 100;
+  if (!confirm(`Envoyer ${w.rows.length} fiche(s) de paie (total ${unit(total)})${reset ? ' et remettre les quotas et les heures à zéro' : ''} ?`)) return;
+  const promotions = w.proposals.map((x) => ({ userId: x.userId, accepted: ck('pa_' + x.userId), reason: v('pr_' + x.userId) }));
+  return act('pay-send', { reset, extras: weekExtras(), promotions });
 };
 ACT.payPaid = (b) => act('pay-paid', { userId: b.dataset.u, number: b.dataset.n });
 
@@ -973,17 +1083,50 @@ document.addEventListener("change", async (e) => {
     try { await api("PUT", `/api/guild/${S.gid}`, { [sec]: { [key]: t.checked } }); C()[sec][key] = t.checked; toast(`${t.closest("label").innerText.trim()} : ${t.checked ? "activé" : "désactivé"}`); } catch (err) { t.checked = !t.checked; toast(err.message, "err"); }
     return;
   }
+  if (t.dataset.dgrade) { try { await act("dossier-grade", { userId: t.dataset.dgrade, grade: t.value }); } catch (err) { toast(err.message, "err"); } return; }
   if (t.dataset.empgrade) { try { await act("emp-update", { userId: t.dataset.empgrade, grade: t.value }); } catch (err) { toast(err.message, "err"); } return; }
   if (t.dataset.cat !== undefined || t.dataset.item !== undefined || t.dataset.grade !== undefined) return;
   S.live?.();
 });
 
 /* ---------------- démarrage ---------------- */
-function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); setTimeout(() => $("#pw").focus(), 50); }
+function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); setTimeout(() => $("#pw").focus(), 50); fx(); }
+let fxOn = false;
+function fx() {
+  if (fxOn) return; fxOn = true;
+  const cv = $("#stars"), ctx = cv.getContext("2d");
+  let W, H, stars = [];
+  const size = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; stars = Array.from({ length: 220 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.8 + 0.2, t: Math.random() * 6 })); };
+  size(); addEventListener("resize", size);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function loop(ts) {
+    if ($("#login").classList.contains("hidden")) { fxOn = false; return; }
+    ctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      if (!still) { s.y += s.z * 0.35 * devicePixelRatio; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } }
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(ts / 900 + s.t));
+      ctx.fillStyle = `rgba(${180 + s.z * 60},${210 + s.z * 40},255,${a * s.z})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.z * 1.6 * devicePixelRatio, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  })(0);
+  const clock = () => { const c = $("#hudclock"); if (c) c.textContent = new Date().toLocaleTimeString("fr-BE"); };
+  clock(); setInterval(clock, 1000);
+  const msgs = ["Accès réservé à la direction", "Liaison avec le bot établie", "Identification requise"];
+  let mi = 0, ci = 0, del = false;
+  (function type() {
+    const t = $("#typed"); if (!t) return;
+    const m = msgs[mi];
+    t.textContent = m.slice(0, ci);
+    if (!del && ci < m.length) ci++; else if (!del) { del = true; return setTimeout(type, 1800); } else if (ci > 0) ci--; else { del = false; mi = (mi + 1) % msgs.length; }
+    setTimeout(type, del ? 28 : 55);
+  })();
+}
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("#lerr").textContent = "";
-  try { const j = await api("POST", "/api/login", { password: $("#pw").value }); TOKEN = j.token; try { localStorage.setItem("tf_token", TOKEN); } catch {} $("#pw").value = ""; start(); } catch (err) { $("#lerr").textContent = err.message; }
+  const btn = $(".lbtn"); btn.classList.add("busy");
+  try { const j = await api("POST", "/api/login", { password: $("#pw").value }); TOKEN = j.token; try { localStorage.setItem("tf_token", TOKEN); } catch {} $("#pw").value = ""; start(); } catch (err) { $("#lerr").textContent = "⚠ " + err.message.toUpperCase(); const c = $(".lcard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } finally { btn.classList.remove("busy"); }
 });
 async function start() {
   if (!TOKEN) return showLogin();
