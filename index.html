@@ -169,6 +169,16 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .lbtn.busy span:after{content:" ···"}
 #lerr{color:#fda4af;min-height:18px;font:600 13px Consolas,monospace;letter-spacing:.05em}
 .lhint{color:#64748b;font-size:12px;text-align:center}.lhint code{color:#93c5fd}
+.ldisc{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;background:linear-gradient(90deg,#5865f2,#7c3aed)!important;box-shadow:0 10px 30px #5865f255,inset 0 1px 0 #ffffff33!important}
+.ldisc svg{width:24px;height:24px;flex:none}
+.lsep{display:flex;align-items:center;gap:10px;color:#475569;font:600 11px Consolas,monospace;letter-spacing:.2em;margin:4px 0}.lsep:before,.lsep:after{content:"";flex:1;height:1px;background:#1e293b}
+details.lpw summary{cursor:pointer;color:#64748b;font:600 12px Consolas,monospace;letter-spacing:.12em;text-align:center;list-style:none}details.lpw summary::-webkit-details-marker{display:none}
+details.lpw[open] summary{margin-bottom:12px}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}
+.who img,.who .av{width:34px;height:34px;border-radius:50%;flex:none;background:#1e293b;display:grid;place-items:center}
+.who b{display:block;font-size:13px}.who small{font-size:11px;color:var(--mut)}
+.rtag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#1e3a8a;color:#bfdbfe}.rtag.admin{background:#7c2d12;color:#fed7aa}
+.av32{width:32px;height:32px;border-radius:50%;vertical-align:middle;background:#1e293b}
 .lcard.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @media(max-width:600px){.hud{display:none}.ltitle{font-size:26px}}
@@ -207,12 +217,18 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
       <div class="hex"><span>🧀</span></div>
       <div class="ltitle" data-text="TARTIFELLA">TARTIFELLA</div>
       <div class="lsub"><span id="typed"></span><i class="caret"></i></div>
-      <form id="loginForm" autocomplete="on">
-        <label class="lfield"><span>CODE D'ACCÈS</span><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••••"><b></b></label>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <a class="lbtn ldisc" id="discBtn" href="/auth/discord"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span>SE CONNECTER AVEC DISCORD</span></a>
         <div id="lerr"></div>
-        <button class="lbtn" type="submit"><span>INITIALISER LA CONNEXION</span></button>
-        <small class="lhint">Mot de passe : <code>SITE_PASSWORD</code> dans les variables de l'hébergeur.</small>
-      </form>
+        <details class="lpw" id="pwBox">
+          <summary>▸ CODE D'ACCÈS ADMIN (SECOURS)</summary>
+          <form id="loginForm" autocomplete="on" style="display:flex;flex-direction:column;gap:14px">
+            <label class="lfield"><span>CODE D'ACCÈS</span><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••••"><b></b></label>
+            <button class="lbtn" type="submit"><span>INITIALISER LA CONNEXION</span></button>
+          </form>
+        </details>
+        <small class="lhint">Accès réservé aux patrons de Tartifella.</small>
+      </div>
     </div>
   </div>
 </div>
@@ -223,6 +239,7 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
     <label class="f"><span class="muted" style="font-weight:500">Serveur Discord</span><select id="guildSel"></select></label>
     <nav id="nav"></nav>
     <div class="side-foot">
+      <div class="who" id="whoBox"></div>
       <button class="btn ghost sm" data-a="reload">⟳ Actualiser</button>
       <button class="btn ghost sm" data-a="logout">Se déconnecter</button>
     </div>
@@ -349,8 +366,10 @@ const NAV = [
   ["Services", [["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
+let ME = null;
+const navList = () => ME?.role === "admin" ? [...NAV, ["Admin", [["comptes", "👥", "Comptes & journal"]]]] : NAV;
 function renderNav() {
-  $("#nav").innerHTML = NAV.map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : "") + items.map(([k, ic, l]) => `<button data-go="${k}" class="${S.page === k ? "on" : ""}"><span>${ic}</span>${l}</button>`).join("")).join("");
+  $("#nav").innerHTML = navList().map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : "") + items.map(([k, ic, l]) => `<button data-go="${k}" class="${S.page === k ? "on" : ""}"><span>${ic}</span>${l}</button>`).join("")).join("");
 }
 function renderSide() {
   const b = C().brand;
@@ -360,7 +379,7 @@ function renderSide() {
   $("#sideLogo").innerHTML = lu ? `<img src="${esc(lu)}" alt="">` : esc(b.emoji || "🧀");
   document.title = `Gestion — ${b.name}`;
 }
-function go(p) { S.page = p; S.edit = {}; S.multi = {}; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
+function go(p) { S.page = p; S.edit = {}; S.multi = {}; if (p === "comptes") S.acc = null; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
 function render() {
   S.live = null;
   const off = S.d.botOnline === false ? `<div class="note warn" style="margin-bottom:18px">🔴 <b>Le bot semble éteint</b> (dernier signe ${S.d.seenAt ? ago(new Date(S.d.seenAt).getTime()) : "inconnu"}). Tu peux consulter les données, mais les changements et publications ne passeront qu'une fois le bot rallumé.</div>` : "";
@@ -826,7 +845,7 @@ PAGE.support = () => {
   const open = Object.entries(C().tickets.open).sort((a, b) => b[1].openedAt - a[1].openedAt);
   if (S.edit.tk && !C().tickets.open[S.edit.tk]) S.edit.tk = null;
   S.edit.tk ??= open[0]?.[0] || null;
-  let sig = ''; try { sig = localStorage.getItem('tf_sig') || ''; } catch {}
+  let sig = ''; try { sig = localStorage.getItem('tf_sig') || ''; } catch {} if (!sig && ME && ME.uid) sig = ME.name + ' — Direction';
   return head('💬 Tickets ouverts', 'Lis la conversation et réponds directement depuis le site : le bot poste ta réponse dans le ticket, aux couleurs de l\'entreprise.') + (open.length ? `
   <div class="split" style="grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)">
     <div class="card" style="padding:12px">${open.map(([cid, t]) => `<button class="tkitem ${S.edit.tk === cid ? 'on' : ''}" data-a="openTk" data-id="${cid}"><b>#${t.number} · ${esc(t.category)}</b><span>${esc(memName(t.userId))} · ${ago(t.openedAt)}</span>${t.claimedBy ? `<small>🙋 ${esc(memName(t.claimedBy))}</small>` : '<small class="bad-t">pas encore pris en charge</small>'}</button>`).join('')}</div>
@@ -1058,6 +1077,47 @@ ACT.saveLaundry = () => save({ laundry: { fee: v('l_fee'), hours: v('l_hours'), 
 ACT.laundryPanel = () => act('laundry-panel', { channelId: v('l_chan') });
 ACT.laundryDone = (b) => { if (confirm('Marquer ce dépôt comme récupéré (argent rendu) ?')) return act('laundry-collect', { id: b.dataset.id }); };
 
+/* --- Comptes & journal (admin) --- */
+PAGE.comptes = () => {
+  const A = S.acc;
+  if (!A) return head("👥 Comptes & journal", "") + '<div class="loading">Chargement…</div>';
+  const mem = (id) => S.d.members.find((m) => m.id === id);
+  const used = new Set(A.accounts.map((a) => a.discordId).filter(Boolean));
+  const opts = (sel, self) => '<option value="">— choisir le membre Discord —</option>' + [...S.d.members].sort((a, b) => a.name.localeCompare(b.name)).filter((m) => m.id === sel || !used.has(m.id) || m.id === self).map((m) => `<option value="${m.id}"${m.id === sel ? " selected" : ""}>${esc(m.name)} (@${esc(m.username)})</option>`).join("");
+  const row = (a) => {
+    const m = a.discordId && mem(a.discordId);
+    const av = a.avatar || m?.avatar;
+    const me = ME.uid && a.discordId === ME.uid;
+    return `<tr><td>${av ? `<img class="av32" src="${esc(av)}" alt="">` : '<span class="av32" style="display:inline-grid;place-items:center">👤</span>'}</td>
+    <td><input data-accname="${a.key}" value="${esc(a.name)}" maxlength="40" style="width:160px">${me ? ' <small class="muted">(toi)</small>' : ""}</td>
+    <td>${a.discordId ? `${m ? esc(m.name) + ` <small class="muted">@${esc(m.username)}</small>` : `<code>${a.discordId}</code>`}` : `<select data-acclink="${a.key}" style="max-width:240px">${opts(null)}</select><div><small style="color:#fbbf24">⚠ À relier à son Discord pour qu'il puisse se connecter</small></div>`}</td>
+    <td><select data-accrole="${a.key}"${me ? " disabled" : ""}><option value="patron"${a.role === "patron" ? " selected" : ""}>Patron</option><option value="admin"${a.role === "admin" ? " selected" : ""}>Admin</option></select></td>
+    <td class="muted">${a.lastLogin ? ago(a.lastLogin) : "jamais"}</td>
+    <td style="white-space:nowrap">${a.discordId ? `<button class="btn ghost sm" data-a="accUnlink" data-key="${a.key}" title="Changer le membre Discord relié">↺ Délier</button> ` : ""}${me ? "" : `<button class="btn bad sm" data-a="accDel" data-key="${a.key}">Supprimer</button>`}</td></tr>`;
+  };
+  return head("👥 Comptes & journal", "Qui peut se connecter au site avec Discord, et tout ce qui a été fait depuis le site.") + `
+  ${A.discordReady ? "" : '<div class="note warn" style="margin-bottom:18px">⚠ La connexion Discord n\'est pas encore réglée sur l\'hébergeur : ajoute <code>DISCORD_CLIENT_ID</code> et <code>DISCORD_CLIENT_SECRET</code> (voir le README).</div>'}
+  <div class="card"><h2>Comptes</h2>
+    <p class="muted">Un <b>patron</b> a accès à tout le site sauf cette page. Un <b>admin</b> peut en plus gérer les comptes et voir le journal.${A.envAdmins.length ? ` Admin fixé par l'hébergeur (<code>ADMIN_DISCORD_ID</code>) : ${A.envAdmins.map((id) => esc(mem(id)?.name || id)).join(", ")}.` : ""}</p>
+    <div class="tw"><table><tr><th></th><th>Nom</th><th>Compte Discord</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr>${A.accounts.map(row).join("")}</table></div>
+  </div>
+  <div class="card"><h2>➕ Ajouter un compte</h2>
+    <div class="g3"><label class="f">Membre Discord<select id="acc_m">${opts(null)}</select></label>
+    <label class="f">Nom affiché sur le site<input id="acc_n" maxlength="40" placeholder="(par défaut : son pseudo)"></label>
+    <label class="f">Rôle<select id="acc_r"><option value="patron">Patron</option><option value="admin">Admin</option></select></label></div>
+    <button class="btn" data-a="accAdd">Ajouter</button>
+  </div>
+  <div class="card"><h2>📜 Journal</h2><p class="muted">Les 200 dernières connexions et actions faites depuis le site.</p>
+    ${A.journal.length ? `<div class="tw"><table><tr><th>Quand</th><th>Qui</th><th>Quoi</th></tr>${A.journal.map((j) => `<tr><td class="muted" style="white-space:nowrap">${new Date(j.at).toLocaleString("fr-BE")}</td><td><b>${esc(j.who)}</b></td><td>${esc(j.what)}</td></tr>`).join("")}</table></div>` : '<div class="empty">Rien pour l\'instant.</div>'}
+  </div>`;
+};
+AFTER.comptes = () => { if (!S.acc) loadAcc().then(render).catch((e) => toast(e.message, "err")); };
+async function loadAcc() { S.acc = await api("GET", "/api/accounts"); }
+async function accOp(body) { const j = await api("POST", "/api/accounts", body); toast(j.message); await loadAcc(); render(); }
+ACT.accAdd = () => { const id = v("acc_m"); if (!id) throw new Error("Choisis le membre Discord."); const m = S.d.members.find((x) => x.id === id); return accOp({ op: "add", discordId: id, name: v("acc_n") || m?.name, role: v("acc_r") }); };
+ACT.accDel = (b) => { const a = S.acc.accounts.find((x) => x.key === b.dataset.key); if (confirm(`Supprimer le compte de ${a.name} ? Il ne pourra plus se connecter au site.`)) return accOp({ op: "remove", key: a.key }); };
+ACT.accUnlink = (b) => { if (confirm("Délier ce compte de son Discord ? Tu pourras choisir un autre membre.")) return accOp({ op: "edit", key: b.dataset.key, discordId: null }); };
+
 /* --- actions générales --- */
 ACT.reload = async () => { if (S.d && S.d.botOnline !== undefined) { try { await api("POST", `/api/guild/${S.gid}/action`, { type: "refresh" }); } catch {} } await load(); S.multi = {}; S.edit = {}; render(); toast("Données actualisées."); };
 ACT.logout = async () => { try { await api("POST", "/api/logout"); } catch {} TOKEN = null; try { localStorage.removeItem("tf_token"); } catch {} showLogin(); };
@@ -1096,6 +1156,13 @@ document.addEventListener("change", async (e) => {
     try { await api("PUT", `/api/guild/${S.gid}`, { [sec]: { [key]: t.checked } }); C()[sec][key] = t.checked; toast(`${t.closest("label").innerText.trim()} : ${t.checked ? "activé" : "désactivé"}`); } catch (err) { t.checked = !t.checked; toast(err.message, "err"); }
     return;
   }
+  if (t.dataset.acclink || t.dataset.accrole || t.dataset.accname) {
+    const key = t.dataset.acclink || t.dataset.accrole || t.dataset.accname;
+    const body = t.dataset.acclink ? { discordId: t.value } : t.dataset.accrole ? { role: t.value } : { name: t.value };
+    if (t.dataset.acclink && !t.value) return;
+    try { await accOp({ op: "edit", key, ...body }); } catch (err) { toast(err.message, "err"); await loadAcc(); render(); }
+    return;
+  }
   if (t.dataset.dgrade) { try { await act("dossier-grade", { userId: t.dataset.dgrade, grade: t.value }); } catch (err) { toast(err.message, "err"); } return; }
   if (t.dataset.empgrade) { try { await act("emp-update", { userId: t.dataset.empgrade, grade: t.value }); } catch (err) { toast(err.message, "err"); } return; }
   if (t.dataset.cat !== undefined || t.dataset.item !== undefined || t.dataset.grade !== undefined) return;
@@ -1103,7 +1170,13 @@ document.addEventListener("change", async (e) => {
 });
 
 /* ---------------- démarrage ---------------- */
-function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); setTimeout(() => $("#pw").focus(), 50); fx(); }
+function showLogin() {
+  $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); fx();
+  fetch("/auth/config").then((r) => r.json()).then((c) => {
+    if (!c.password) $("#pwBox").remove();
+    if (!c.discord) { $("#discBtn").style.opacity = ".45"; if (c.password) $("#pwBox").open = true; }
+  }).catch(() => {});
+}
 let fxOn = false;
 function fx() {
   if (fxOn) return; fxOn = true;
@@ -1141,10 +1214,16 @@ $("#loginForm").addEventListener("submit", async (e) => {
   const btn = $(".lbtn"); btn.classList.add("busy");
   try { const j = await api("POST", "/api/login", { password: $("#pw").value }); TOKEN = j.token; try { localStorage.setItem("tf_token", TOKEN); } catch {} $("#pw").value = ""; start(); } catch (err) { $("#lerr").textContent = "⚠ " + err.message.toUpperCase(); const c = $(".lcard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } finally { btn.classList.remove("busy"); }
 });
+(() => { // retour de Discord : /#login=… ou /#loginerr=…
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("login")) { TOKEN = h.get("login"); try { localStorage.setItem("tf_token", TOKEN); } catch {} history.replaceState(null, "", location.pathname); }
+  if (h.get("loginerr")) { TOKEN = null; try { localStorage.removeItem("tf_token"); } catch {} history.replaceState(null, "", location.pathname); setTimeout(() => { $("#lerr").textContent = "⚠ " + h.get("loginerr").toUpperCase(); }, 0); }
+})();
 async function start() {
   if (!TOKEN) return showLogin();
   let j;
-  try { j = await api("GET", "/api/guilds"); } catch (err) { showLogin(); $("#lerr").textContent = err.message; return; }
+  try { ME = await api("GET", "/api/me"); j = await api("GET", "/api/guilds"); } catch (err) { showLogin(); $("#lerr").textContent = "⚠ " + err.message.toUpperCase(); return; }
+  $("#whoBox").innerHTML = `${ME.avatar ? `<img src="${esc(ME.avatar)}" alt="">` : '<span class="av">👤</span>'}<div><b>${esc(ME.name)}</b><span class="rtag ${ME.role}">${ME.role === "admin" ? "Admin" : "Patron"}</span></div>`;
   S.guilds = j.guilds;
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
   if (!S.guilds.length) { $("#main").innerHTML = '<div class="card"><h2>🔌 Le bot n\'a encore rien envoyé</h2><p class="muted">Le site attend que le bot envoie ses serveurs Discord dans Supabase. Vérifie que :</p><ul class="muted"><li>le bot est allumé avec le <b>nouveau index.js</b> ;</li><li>ses variables contiennent <code>SUPABASE_URL</code> et <code>SUPABASE_SECRET_KEY</code> (les mêmes que le site) ;</li><li>ses logs affichent <code>🌐 Site de gestion : connecté via Supabase</code>.</li></ul><p class="muted">Ensuite, recharge cette page (le bot envoie ses infos au démarrage puis chaque minute).</p></div>'; return; }
@@ -1153,7 +1232,7 @@ async function start() {
   $("#guildSel").innerHTML = S.guilds.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   $("#guildSel").value = S.gid;
   const hp = location.hash.slice(1);
-  if (PAGE[hp]) S.page = hp;
+  if (PAGE[hp] && (hp !== "comptes" || ME.role === "admin")) S.page = hp;
   try { await load(); go(S.page); } catch (err) { $("#main").innerHTML = `<div class="card empty">${esc(err.message)}</div>`; }
 }
 start();
