@@ -830,7 +830,7 @@ PAGE.employes = () => {
   const others = S.d.members.filter((m) => !c.dossiers.list[m.id] || !chById(c.dossiers.list[m.id].channelId));
   const s = c.service;
   return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
-  <div class="card"><h2>📁 Dossiers (${list.length})</h2>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Dossiers (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
     ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th></th></tr>${list.map(([uid, d]) => {
       const st = DSTATUS[d.status] || ['', d.status];
       const done = doneOf(uid), goal = goalOf(uid);
@@ -849,6 +849,10 @@ PAGE.employes = () => {
     <div class="grid g3">${F('Membre', memSel('dos_user', others))}${F('Prénom Nom RP', I('dos_nom', '', 'maxlength="60" placeholder="Marco Fontana"'))}${F('Âge / téléphone RP', I('dos_infos', '', 'maxlength="80" placeholder="27 ans — 555-0123"'))}</div>
     <div class="actions"><button class="btn" data-a="dosCreate">📁 Créer le dossier</button></div>
   </div>`;
+};
+ACT.recover = async () => {
+  const j = await act('recover');
+  if (j.weekTotals?.length) toast(`Chiffre de la semaine affiché sur les fiches (détail des ventes perdu, à ressaisir dans /quota si besoin) : ${j.weekTotals.map((w) => `${w.nom} ${num(w.done)} $`).join(', ')}`, 'warn');
 };
 ACT.dosCreate = () => act('dossier-create', { userId: v('dos_user'), nom: v('dos_nom'), infos: v('dos_infos') });
 ACT.dosReask = (b) => { if (confirm('Effacer la photo actuelle et redemander la carte d\'identité ?')) return act('dossier-reask', { userId: b.dataset.u }); };
