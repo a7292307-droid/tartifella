@@ -35,7 +35,7 @@ async function askBot(guildId, type, payload) {
     headers: { Prefer: "return=representation" },
     body: JSON.stringify({ guild_id: guildId, type, payload }),
   });
-  const until = Date.now() + 25000;
+  const until = Date.now() + (type === "pay-close" ? 150000 : 30000);
   while (Date.now() < until) {
     await sleep(700);
     const [a] = await supabase(`tartifella_actions?id=eq.${row.id}&select=status,result`);
