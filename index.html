@@ -271,6 +271,8 @@ const memName = (id) => memById(id)?.name ?? (id === S.d.botId ? "Site de gestio
 const memAv = (id) => memById(id)?.avatar || "";
 const fmtH = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
 const num = (n) => Number(n).toLocaleString("fr-BE");
+const money = (n) => num(Math.round((Number(n) || 0) * 100) / 100) + " $";
+const uName = () => C().quota.unit || "unité";
 const unit = (n) => num(n) + (C().quota.unit ? " " + C().quota.unit : "");
 function ago(t) { const s = Math.max(0, (Date.now() - t) / 1000); if (s < 60) return "à l'instant"; if (s < 3600) return `il y a ${Math.floor(s / 60)} min`; if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`; return `il y a ${Math.floor(s / 86400)} j`; }
 const el = (id) => document.getElementById(id);
@@ -940,28 +942,28 @@ PAGE.paie = () => {
   const rp = Array.isArray(p.rankPrimes) ? p.rankPrimes : [500, 300, 150];
   const hist = Object.entries(p.history || {}).flatMap(([uid, l]) => (l || []).map((h) => ({ uid, ...h }))).sort((a, b) => b.at - a.at);
   const unpaid = hist.filter((h) => !h.paid);
-  return head('💶 Paie & grades', 'Chaque grade a son prix par menu vendu : un prix jusqu\'au quota, un prix plus élevé une fois le quota atteint. + prime de classement, prime exceptionnelle, retenue. La fiche de paie (en image) arrive dans le dossier de chaque employé.') + `
+  return head('💶 Paie & grades', 'Les ventes sont comptées 1 par 1 dans le quota ; le salaire est calculé à la fiche de paie : chaque grade a un prix par vente jusqu\'au quota, et un prix plus élevé au-delà. + prime de classement, prime exceptionnelle, retenue. La fiche de paie (en image) arrive dans le dossier de chaque employé.') + `
   <div class="card"><h2>🎖️ Grades</h2><p class="muted">Dans l'ordre de progression. Le bot <b>propose</b> une promotion vers le grade suivant (production exceptionnelle ou régularité au quota) ; tu valides au moment de l'envoi des fiches. 0 = critère désactivé. Change le grade d'un employé dans <a data-go="employes" style="cursor:pointer">Employés & dossiers</a>.</p>
     <div id="grades"></div>
     <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
     <hr>
     <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', rp[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', rp[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', rp[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div><div style="height:14px"></div>
-    <div class="grid g3">${F(`Prime si objectif atteint (${esc(c.quota.unit || '$')})`, I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F(`Salaire par heure de service (${esc(c.quota.unit || '$')})`, I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F('Commission sur les ventes libres (%)', I('pay_com', p.commission ?? 0, 'type="number" min="0" max="100" step="any"'), 'Ventes « libres » sans menu')}</div>
+    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}<div></div></div>
     <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et la paie</button></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
     <div id="week" style="margin-top:14px"><div class="empty">Calcul de la paie…</div></div>
   </div>
   <div class="card"><h2>📚 Fiches de paie ${unpaid.length ? `<span class="pill off">${unpaid.length} à payer</span>` : ''}</h2>
-    ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Grade</th><th>Semaine du</th><th>Chiffre</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${esc(h.grade || '—')}${h.promotion ? `<br><small class="ok">↑ ${esc(h.promotion)}</small>` : ''}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${unit(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
+    ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Grade</th><th>Semaine du</th><th>Ventes</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${esc(h.grade || '—')}${h.promotion ? `<br><small class="ok">↑ ${esc(h.promotion)}</small>` : ''}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${money(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
   </div>`;
 };
 function drawGrades() {
   const gs = S.edit.grades;
   el('grades').innerHTML = gs.map((g, i) => `<div class="list-row graderow">
     ${F(`Grade ${i + 1}`, `<input data-grade="${i}" data-k="name" value="${esc(g.name)}" maxlength="40">`)}
-    ${F('$ / menu jusqu\'au quota', `<input data-grade="${i}" data-k="priceBefore" type="number" min="0" step="any" value="${esc(g.priceBefore)}">`)}
-    ${F('$ / menu après quota', `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
+    ${F(`$ / ${esc(uName())} jusqu'au quota`, `<input data-grade="${i}" data-k="priceBefore" type="number" min="0" step="any" value="${esc(g.priceBefore)}">`)}
+    ${F(`$ / ${esc(uName())} après quota`, `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
     ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
     ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : '<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>'}
     <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
@@ -973,24 +975,24 @@ function drawWeek() {
   if (!w) return;
   el('wkperiod').textContent = `Période : ${w.period} · ${w.rows.length} employé(s)`;
   if (!w.rows.length) { el('week').innerHTML = '<div class="empty">Aucune vente ni heure de service cette semaine.</div>'; return; }
-  el('week').innerHTML = `<div class="tw"><table><tr><th>#</th><th>Employé</th><th>Grade</th><th>Chiffre</th><th>Menus jusqu'au quota</th><th>Après quota</th><th>Autres</th><th>Prime exceptionnelle</th><th>Retenue</th><th>Total</th></tr>${w.rows.map((r) => {
+  el('week').innerHTML = `<div class="tw"><table><tr><th>#</th><th>Employé</th><th>Grade</th><th>Ventes</th><th>Jusqu'au quota</th><th>Au-delà</th><th>Autres</th><th>Prime exceptionnelle</th><th>Retenue</th><th>Total</th></tr>${w.rows.map((r) => {
     const others = (r.rankPrime || 0) + (r.bonus || 0) + (r.hourlyPay || 0) + (r.freePay || 0);
-    const det = [r.rankPrime && `classement ${unit(r.rankPrime)}`, r.bonus && `objectif ${unit(r.bonus)}`, r.hourlyPay && `heures ${unit(Math.round(r.hourlyPay * 100) / 100)}`, r.freePay && `ventes libres ${unit(Math.round(r.freePay * 100) / 100)}`].filter(Boolean).join('<br>');
+    const det = [r.rankPrime && `classement ${money(r.rankPrime)}`, r.bonus && `objectif ${money(r.bonus)}`, r.hourlyPay && `heures ${money(r.hourlyPay)}`].filter(Boolean).join('<br>');
     return `<tr>
     <td>${r.rank ? ['🥇', '🥈', '🥉'][r.rank - 1] || r.rank : '—'}</td>
     <td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasDossier ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
     <td>${esc(r.gradeName)}</td>
-    <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}<br><small class="muted">${num(r.pieces)} menu(s)</small></td>
-    <td>${unit(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${unit(r.priceBefore)}</small></td>
-    <td>${unit(r.salaryAfter)}<br><small class="muted">${num(r.after)} × ${unit(r.priceAfter)}</small></td>
-    <td>${others ? `${unit(Math.round(others * 100) / 100)}<br><small class="muted">${det}</small>` : '—'}</td>
+    <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}</td>
+    <td>${money(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${money(r.priceBefore)}</small></td>
+    <td>${money(r.salaryAfter)}<br><small class="muted">${num(r.after)} × ${money(r.priceAfter)}</small></td>
+    <td>${others ? `${money(others)}<br><small class="muted">${det}</small>` : '—'}</td>
     <td><input id="px_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="pn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
     <td><input id="rx_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="rn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
-    <td><b id="tot_${r.userId}">${unit(wkTotal(r))}</b></td></tr>`;
+    <td><b id="tot_${r.userId}">${money(wkTotal(r))}</b></td></tr>`;
   }).join('')}</table></div>
-    <p style="text-align:right;margin:10px 4px 0">Masse salariale : <b id="wktot" style="font-size:18px">${unit(Math.round(w.rows.reduce((s2, r) => s2 + wkTotal(r), 0) * 100) / 100)}</b></p>
+    <p style="text-align:right;margin:10px 4px 0">Masse salariale : <b id="wktot" style="font-size:18px">${money(w.rows.reduce((s2, r) => s2 + wkTotal(r), 0))}</b></p>
     <hr><h2>📈 Promotions proposées</h2><p class="muted">Décoche celles que tu refuses. Les promotions validées apparaissent sur la fiche de paie et dans le bilan.</p>
-    ${w.proposals.length ? w.proposals.map((x) => `<div class="list-row" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center">${SW('pa_' + x.userId, true, '')}<div><b>${esc(x.name)}</b> — ${esc(x.fromName)} → <b>${esc(x.toName)}</b><br><small class="muted">${unit(x.done)} de chiffre</small></div><input id="pr_${x.userId}" value="${esc(x.reason)}" maxlength="150" placeholder="Motif"></div>`).join('') : '<div class="empty">Aucune promotion proposée cette semaine.</div>'}
+    ${w.proposals.length ? w.proposals.map((x) => `<div class="list-row" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center">${SW('pa_' + x.userId, true, '')}<div><b>${esc(x.name)}</b> — ${esc(x.fromName)} → <b>${esc(x.toName)}</b><br><small class="muted">${unit(x.done)}</small></div><input id="pr_${x.userId}" value="${esc(x.reason)}" maxlength="150" placeholder="Motif"></div>`).join('') : '<div class="empty">Aucune promotion proposée cette semaine.</div>'}
     <hr><div class="row"><div style="min-width:240px">${memSel('slip_who', w.rows.map((r) => ({ id: r.userId, name: r.name, username: r.name })), '— Aperçu de la fiche de —')}</div><button class="btn ghost" data-a="slipPreview">👁️ Aperçu de la fiche</button></div>
     <img id="slip_img" class="preview-img hidden" alt="Fiche de paie">
     <div class="actions"><span class="muted">Les fiches (en image) arrivent dans les dossiers avec un bouton « Marquer comme payée ».</span>
@@ -1001,7 +1003,7 @@ ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: 
 ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
 ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
 ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
-ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), commission: v('pay_com') } }, 'Grades et paie enregistrés ✔');
+ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour') } }, 'Grades et paie enregistrés ✔');
 function weekExtras() {
   const extras = {};
   for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
@@ -1018,7 +1020,7 @@ ACT.paySend = (b) => {
   const w = S.edit.week;
   if (!w || !w.rows.length) return toast('Rien à payer.', 'err');
   const total = Math.round(w.rows.reduce((s2, r) => s2 + wkTotal(r), 0) * 100) / 100;
-  if (!confirm(`Envoyer ${w.rows.length} fiche(s) de paie (total ${unit(total)})${reset ? ' et remettre les quotas et les heures à zéro' : ''} ?`)) return;
+  if (!confirm(`Envoyer ${w.rows.length} fiche(s) de paie (total ${money(total)})${reset ? ' et remettre les quotas et les heures à zéro' : ''} ?`)) return;
   const promotions = w.proposals.map((x) => ({ userId: x.userId, accepted: ck('pa_' + x.userId), reason: v('pr_' + x.userId) }));
   return act('pay-send', { reset, extras: weekExtras(), promotions });
 };
@@ -1080,8 +1082,8 @@ document.addEventListener("input", (e) => {
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
   if (t.dataset.grade !== undefined) S.edit.grades[+t.dataset.grade][t.dataset.k] = t.dataset.k === "roleId" ? t.value || null : t.value;
   if (/^(px|rx)_/.test(t.id) && S.edit.week) {
-    for (const r of S.edit.week.rows) { const x = el("tot_" + r.userId); if (x) x.textContent = num(wkTotal(r)) + " $"; }
-    el("wktot").textContent = num(S.edit.week.rows.reduce((s, r) => s + wkTotal(r), 0)) + " $";
+    for (const r of S.edit.week.rows) { const x = el("tot_" + r.userId); if (x) x.textContent = money(wkTotal(r)); }
+    el("wktot").textContent = money(S.edit.week.rows.reduce((s, r) => s + wkTotal(r), 0));
   }
   S.live?.();
 });
