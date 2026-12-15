@@ -78,9 +78,9 @@ tr:last-child td{border-bottom:none}
 .vars code{background:#16244d;padding:2px 7px;border-radius:6px;cursor:pointer;margin:2px;display:inline-block;font-size:12px}.vars code:hover{background:#1d4ed8}
 code{font-family:Consolas,"Cascadia Mono",monospace}
 .list-row{display:grid;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1532;margin-bottom:10px}
-.catrow{grid-template-columns:70px minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto}
+.catrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto}
 .graderow{grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,.8fr)) minmax(0,1fr) repeat(2,minmax(0,.8fr)) auto}
-.itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 110px minmax(0,1.5fr) auto}
+.itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 100px 120px minmax(0,1.4fr) auto}
 @media(max-width:1050px){.catrow,.itemrow,.graderow{grid-template-columns:1fr 1fr}}
 .tools{display:flex;gap:4px}
 .icon{all:unset;cursor:pointer;width:32px;height:36px;display:grid;place-items:center;border-radius:8px;background:#16244d}.icon:hover{background:#1d2f63}.icon.del:hover{background:#7f1d1d}
@@ -135,6 +135,16 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .toast.err{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
 .toast a{margin-left:6px}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
+.tkitem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 12px;border-radius:10px;margin-bottom:4px;border:1px solid transparent}
+.tkitem span{color:var(--mut);font-size:13px}.tkitem small{font-size:12px;color:var(--mut)}
+.tkitem:hover{background:#13214a}.tkitem.on{background:#1d4ed833;border-color:var(--acc)}
+.tkmsgs{background:#0a1430;border:1px solid var(--line);border-radius:12px;padding:12px;height:440px;overflow:auto;display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.tkmsg{display:flex;gap:10px;align-items:flex-start}.tkmsg>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.tkmsg.client>div{background:#13214a;border-radius:10px;padding:8px 10px}
+.tkhead{display:flex;gap:8px;align-items:center;margin-bottom:2px}.tkhead small{color:var(--mut);font-size:12px}
+.tkemb{border-left:4px solid #3b83f6;background:#111c3d;border-radius:4px;padding:8px 12px;margin-top:6px;display:grid;gap:4px;font-size:13px}
+.tkemb small{color:var(--mut)}.tkemb img,.tkatt img{max-width:260px;max-height:220px;border-radius:6px;display:block}
+.tkatt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
 </style>
 </head>
@@ -277,9 +287,9 @@ const varsBar = (target) => `<div class="vars muted" style="font-size:12px">Vari
 
 /* ---------------- navigation ---------------- */
 const NAV = [
-  ["", [["dashboard", "📊", "Tableau de bord"]]],
+  ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
-  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
+  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
@@ -350,7 +360,7 @@ PAGE.dashboard = () => {
   const getp = (p) => p.split(".").reduce((o, k) => o?.[k], c);
   return head(`${esc(c.brand.emoji || "🧀")} ${esc(c.brand.name)}`, `Vue d'ensemble du bot sur <b>${esc(S.d.guild.name)}</b> · ${num(S.d.guild.memberCount)} membres`) + `
   <div class="grid g4" style="margin-bottom:18px">
-    <div class="card stat"><span class="i">🎫</span><div class="n">${open.length}</div><div class="l">ticket(s) ouvert(s)</div></div>
+    <div class="card stat" data-go="support" style="cursor:pointer"><span class="i">🎫</span><div class="n">${open.length}</div><div class="l">ticket(s) ouvert(s) · répondre →</div></div>
     <div class="card stat"><span class="i">🟢</span><div class="n">${active.length}</div><div class="l">employé(s) en service</div></div>
     <div class="card stat"><span class="i">📈</span><div class="n">${reached}/${ppl.length}</div><div class="l">objectifs de quota atteints</div></div>
     <div class="card stat"><span class="i">🍽️</span><div class="n">${c.menu.items.length}</div><div class="l">produit(s) sur la carte</div></div>
@@ -501,7 +511,7 @@ PAGE.tickets = () => {
     <div class="actions"><button class="btn" data-a="ticketPanel">📨 Publier</button></div>
   </div><div class="card"><h2>👀 Aperçu</h2><div id="tprev"></div></div></div>
   <div class="card"><h2>📂 Tickets ouverts (${open.length})</h2>
-    ${open.length ? `<div class="tw"><table><tr><th>#</th><th>Salon</th><th>Type</th><th>Ouvert par</th><th>Pris en charge</th><th>Ouvert</th><th></th></tr>${open.map(([cid, x]) => `<tr><td><b>${x.number}</b></td><td>${esc(chName(cid))}</td><td>${esc(x.category)}</td><td>${esc(memName(x.userId))}</td><td>${x.claimedBy ? esc(memName(x.claimedBy)) : '<span class="muted">personne</span>'}</td><td class="muted">${ago(x.openedAt)}</td><td><button class="btn bad sm" data-a="closeTicket" data-id="${cid}">Fermer</button></td></tr>`).join("")}</table></div>` : '<div class="empty">Aucun ticket ouvert.</div>'}
+    ${open.length ? `<div class="tw"><table><tr><th>#</th><th>Salon</th><th>Type</th><th>Ouvert par</th><th>Pris en charge</th><th>Ouvert</th><th></th></tr>${open.map(([cid, x]) => `<tr><td><b>${x.number}</b></td><td>${esc(chName(cid))}</td><td>${esc(x.category)}</td><td>${esc(memName(x.userId))}</td><td>${x.claimedBy ? esc(memName(x.claimedBy)) : '<span class="muted">personne</span>'}</td><td class="muted">${ago(x.openedAt)}</td><td style="white-space:nowrap"><button class="btn sm" data-a="goTk" data-id="${cid}">💬 Répondre</button> <button class="btn bad sm" data-a="closeTicket" data-id="${cid}">Fermer</button></td></tr>`).join("")}</table></div>` : '<div class="empty">Aucun ticket ouvert.</div>'}
   </div>`;
 };
 function drawCats() {
@@ -510,7 +520,6 @@ function drawCats() {
     ${F("Emoji", `<input data-cat="${i}" data-k="emoji" value="${esc(c.emoji || "")}" maxlength="40">`)}
     ${F("Nom", `<input data-cat="${i}" data-k="name" value="${esc(c.name)}" maxlength="40">`)}
     ${F("Description", `<input data-cat="${i}" data-k="description" value="${esc(c.description || "")}" maxlength="100" placeholder="Courte description">`)}
-    ${F("Type", `<select data-cat="${i}" data-k="kind"><option value="">🎫 Normal</option><option value="blanchiment"${c.kind === "blanchiment" ? " selected" : ""}>💸 Blanchiment</option></select>`)}
     ${F("Rôle pingé", roleSel("cr" + i, c.roleId, { none: "— Aucun ping —", a: `data-cat="${i}" data-k="roleId"` }))}
     ${F("Catégorie Discord", chSel("cp" + i, c.parentId, { kinds: ["category"], none: "— Aucune —", a: `data-cat="${i}" data-k="parentId"` }))}
     <div class="tools"><button class="icon" title="Monter" data-a="moveCat" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveCat" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delCat" data-i="${i}">🗑️</button></div>
@@ -534,13 +543,14 @@ ACT.delCat = (b) => { S.edit.cats.splice(+b.dataset.i, 1); drawCats(); S.live?.(
 ACT.moveCat = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.cats; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawCats(); S.live?.(); };
 ACT.saveTickets = () => save({ tickets: { staffRoles: M("m_staff"), transcripts: v("t_transcripts"), categories: S.edit.cats } });
 ACT.ticketPanel = () => act("ticket-panel", { channelId: v("tp_channel"), title: v("tp_title"), description: v("tp_desc").replaceAll("\\n", "\n"), image: v("tp_image") }, { reload: false });
+ACT.goTk = (b) => { go("support"); S.edit.tk = b.dataset.id; render(); };
 ACT.closeTicket = (b) => { if (confirm("Fermer ce ticket ? Le salon sera supprimé (une copie est archivée).")) return act("ticket-close", { channelId: b.dataset.id }); };
 
 /* --- Carte --- */
 PAGE.carte = () => {
   S.edit.items ??= clone(C().menu.items);
   return head("🍽️ La carte", "Produits, prix et catégories. Publie ensuite la carte dans un salon.") + `
-  <div class="card"><h2>📋 Produits (<span id="icount">${S.edit.items.length}</span>)</h2><p class="muted">Les produits sont regroupés par catégorie dans la carte publiée (25 catégories max).</p>
+  <div class="card"><h2>📋 Produits (<span id="icount">${S.edit.items.length}</span>)</h2><p class="muted">Ce sont aussi les menus vendus dans <code>/quota</code>. « Payé / pièce » = ce que touche l'employé par menu vendu (vide = commission de ${esc(C().pay.commission)} % du prix). 25 menus max.</p>
     <datalist id="catlist"></datalist><div id="items"></div>
     <div class="actions"><button class="btn ghost" data-a="sortItems">↕ Trier par catégorie</button><button class="btn ghost" data-a="addItem">+ Ajouter un produit</button><button class="btn" data-a="saveMenu">Enregistrer la carte</button></div>
   </div>
@@ -560,6 +570,7 @@ function drawItems() {
     ${F("Produit", `<input data-item="${i}" data-k="name" value="${esc(x.name)}" maxlength="60" placeholder="Tartiflette maison">`)}
     ${F("Catégorie", `<input data-item="${i}" data-k="category" value="${esc(x.category)}" maxlength="40" list="catlist" placeholder="🍽️ Plats">`)}
     ${F("Prix ($)", `<input data-item="${i}" data-k="price" type="number" min="0" step="any" value="${esc(x.price)}">`)}
+    ${F("Payé / pièce", `<input data-item="${i}" data-k="pay" type="number" min="0" step="any" value="${esc(x.pay ?? "")}" placeholder="${esc(C().pay.commission)} %" title="Montant versé à l'employé par pièce vendue. Vide = commission">`)}
     ${F("Description", `<input data-item="${i}" data-k="description" value="${esc(x.description || "")}" maxlength="120" placeholder="Optionnel">`)}
     <div class="tools"><button class="icon del" title="Supprimer" data-a="delItem" data-i="${i}">🗑️</button></div>
   </div>`).join("") : '<div class="empty">La carte est vide.</div>';
@@ -577,7 +588,7 @@ AFTER.carte = () => {
     });
   };
 };
-ACT.addItem = () => { S.edit.items.push({ name: "", category: S.edit.items.at(-1)?.category || "🍽️ Plats", price: 0, description: "" }); drawItems(); S.live?.(); const ins = document.querySelectorAll('[data-k="name"][data-item]'); ins[ins.length - 1]?.focus(); };
+ACT.addItem = () => { if (S.edit.items.length >= 25) return toast("Maximum 25 menus.", "err"); S.edit.items.push({ name: "", category: S.edit.items.at(-1)?.category || "🍽️ Menus", price: 0, pay: "", description: "" }); drawItems(); S.live?.(); const ins = document.querySelectorAll('[data-k="name"][data-item]'); ins[ins.length - 1]?.focus(); };
 ACT.delItem = (b) => { S.edit.items.splice(+b.dataset.i, 1); drawItems(); S.live?.(); };
 ACT.sortItems = () => { const order = [...new Set(S.edit.items.map((x) => x.category))]; S.edit.items.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category)); drawItems(); S.live?.(); };
 ACT.saveMenu = () => save({ menu: { items: S.edit.items.filter((x) => x.name.trim() || x.category.trim()).map((x) => ({ ...x, price: x.price === "" ? 0 : Number(x.price) })) } }, "Carte enregistrée ✔");
@@ -604,7 +615,7 @@ PAGE.quotas = () => {
       <td><button class="btn ghost sm" data-a="qset" data-u="${id}">✏️ Total</button></td></tr>`;
     }).join("")}</table></div>` : '<div class="empty">Aucun employé. Définis le rôle Employés (page Salons & rôles) ou ajoute quelqu\'un ci-dessous.</div>'}
     <div class="row" style="margin-top:14px"><div style="flex:1;min-width:220px">${memSel("q_addm", others, "— Ajouter un membre à la liste —")}</div><button class="btn ghost" data-a="qextra">Ajouter</button></div>
-    <div class="actions"><button class="btn bad" data-a="qreset">🗓️ Nouvelle semaine (bilan + remise à zéro)</button><button class="btn" data-a="saveQuota">Enregistrer réglages et objectifs</button></div>
+    <div class="actions"><button class="btn bad" data-a="qreset">🗓️ Nouvelle semaine (fiches de paie + bilan + remise à zéro)</button><button class="btn" data-a="saveQuota">Enregistrer réglages et objectifs</button></div>
   </div>`;
 };
 ACT.saveQuota = () => {
@@ -615,7 +626,7 @@ ACT.saveQuota = () => {
 ACT.qadd = (b) => { const id = b.dataset.u, n = Number(v("qa_" + id)); if (!n) return toast("Indique une quantité.", "err"); return act("quota-add", { userId: id, amount: n * +b.dataset.s, note: v("qn_" + id) }); };
 ACT.qset = (b) => { const id = b.dataset.u; const x = prompt(`Nouveau total pour ${memName(id)} :`, doneOf(id)); if (x === null) return; return act("quota-set", { userId: id, value: x.replace(",", ".") }); };
 ACT.qextra = () => { const id = v("q_addm"); if (!id) return; (S.edit.extra ||= []).push(id); render(); };
-ACT.qreset = () => { if (confirm("Poster le bilan de la semaine puis remettre tous les quotas à zéro ?")) return act("quota-reset"); };
+ACT.qreset = () => { if (confirm("Créer les fiches de paie, poster le bilan puis remettre les quotas et les heures à zéro ?")) return act("quota-reset"); };
 
 /* --- Service --- */
 PAGE.service = () => {
@@ -755,181 +766,170 @@ AFTER.rolemenu = () => {
 };
 ACT.publishRm = () => act("rolemenu", { channelId: v("rm_channel"), title: v("rm_title"), description: v("rm_desc").replaceAll("\\n", "\n"), roles: M("m_rm"), image: v("rm_image") }, { reload: false });
 
-/* --- Employés & dossiers --- */
-const ID_PILL = { missing: ['off', '⏳ En attente'], received: ['', '📸 À vérifier'], verified: ['on', '✅ Vérifiée'], refused: ['off', '❌ Refusée'] };
-const gradeName = (id) => (C().pay.grades.find((g) => g.id === id) || C().pay.grades[0] || { name: '—' }).name;
-function employeeIds() {
-  const c = C();
-  return [...new Set([...Object.keys(c.employees), ...S.d.members.filter((m) => m.employee).map((m) => m.id)])];
+/* --- Tickets ouverts : lire et répondre --- */
+PAGE.support = () => {
+  const open = Object.entries(C().tickets.open).sort((a, b) => b[1].openedAt - a[1].openedAt);
+  if (S.edit.tk && !C().tickets.open[S.edit.tk]) S.edit.tk = null;
+  S.edit.tk ??= open[0]?.[0] || null;
+  let sig = ''; try { sig = localStorage.getItem('tf_sig') || ''; } catch {}
+  return head('💬 Tickets ouverts', 'Lis la conversation et réponds directement depuis le site : le bot poste ta réponse dans le ticket, aux couleurs de l\'entreprise.') + (open.length ? `
+  <div class="split" style="grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)">
+    <div class="card" style="padding:12px">${open.map(([cid, t]) => `<button class="tkitem ${S.edit.tk === cid ? 'on' : ''}" data-a="openTk" data-id="${cid}"><b>#${t.number} · ${esc(t.category)}</b><span>${esc(memName(t.userId))} · ${ago(t.openedAt)}</span>${t.claimedBy ? `<small>🙋 ${esc(memName(t.claimedBy))}</small>` : '<small class="bad-t">pas encore pris en charge</small>'}</button>`).join('')}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 id="tktitle">Ticket</h2><div class="row"><button class="btn ghost sm" data-a="loadTk">⟳</button><button class="btn bad sm" data-a="closeTk">🔒 Fermer</button></div></div>
+      <div id="tkmsgs" class="tkmsgs"><div class="empty">Chargement de la conversation…</div></div>
+      <div class="grid" style="gap:10px;margin-top:14px">
+        ${T('tk_text', '', 4, 'maxlength="4000" placeholder="Ta réponse… (Ctrl + Entrée pour envoyer)"')}
+        <div class="row" style="justify-content:space-between"><div class="row"><input id="tk_sig" value="${esc(sig)}" placeholder="Signature (ex : Marco — Direction)" maxlength="60" style="width:260px">${SW('tk_ping', true, 'Mentionner le client')}</div><button class="btn" data-a="replyTk">📨 Envoyer la réponse</button></div>
+      </div>
+    </div>
+  </div>` : '<div class="card empty">Aucun ticket ouvert pour le moment. 🎉</div>');
+};
+function renderTk(j) {
+  const t = j.ticket;
+  el('tktitle').textContent = `#${t.number} · ${t.category} — ${memName(t.userId)}`;
+  const box = el('tkmsgs');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = j.messages.map((m) => {
+    const emb = m.embeds.map((e) => `<div class="tkemb">${e.author ? `<small>${esc(e.author)}</small>` : ''}${e.title ? `<b>${md(e.title)}</b>` : ''}${e.description ? `<div>${md(e.description)}</div>` : ''}${e.fields.map((f) => `<div><b>${md(f.name)}</b><br>${md(f.value)}</div>`).join('')}${e.image && !e.image.startsWith('attachment') ? `<img src="${esc(e.image)}">` : ''}${e.footer ? `<small>${esc(e.footer)}</small>` : ''}</div>`).join('');
+    const att = m.attachments.map((a) => (a.image ? `<a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt=""></a>` : `<a href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.name)}</a>`)).join('');
+    return `<div class="tkmsg ${m.author.id === t.userId ? 'client' : m.author.bot ? 'bot' : ''}"><img class="av" src="${esc(m.author.avatar || '')}" onerror="this.style.visibility='hidden'"><div><div class="tkhead"><b>${esc(m.author.name)}</b>${m.author.bot ? '<span class="pill">BOT</span>' : m.author.id === t.userId ? '<span class="pill">client</span>' : ''}<small>${new Date(m.at).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</small></div>${m.content ? `<div>${md(m.content)}</div>` : ''}${emb}${att ? `<div class="tkatt">${att}</div>` : ''}</div></div>`;
+  }).join('') || '<div class="empty">Aucun message.</div>';
+  if (atBottom || !S.edit.tkLoaded) box.scrollTop = box.scrollHeight;
+  S.edit.tkLoaded = true;
 }
+ACT.loadTk = async () => {
+  if (!S.edit.tk) return;
+  const id = S.edit.tk;
+  try {
+    const j = await api('POST', `/api/guild/${S.gid}/action`, { type: 'ticket-messages', channelId: id });
+    if (S.page === 'support' && S.edit.tk === id) renderTk(j);
+  } catch (e) { if (el('tkmsgs')) el('tkmsgs').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }
+};
+ACT.openTk = (b) => { S.edit.tk = b.dataset.id; S.edit.tkLoaded = false; render(); };
+ACT.replyTk = async () => {
+  const text = v('tk_text').trim();
+  if (!text) return toast('Écris un message.', 'err');
+  try { localStorage.setItem('tf_sig', v('tk_sig')); } catch {}
+  await act('ticket-reply', { channelId: S.edit.tk, text, signature: v('tk_sig'), ping: ck('tk_ping') }, { reload: false });
+  el('tk_text').value = '';
+  await ACT.loadTk();
+};
+ACT.closeTk = () => { if (S.edit.tk && confirm('Fermer ce ticket ? Le salon sera supprimé (une copie est archivée).')) return act('ticket-close', { channelId: S.edit.tk }); };
+AFTER.support = () => {
+  ACT.loadTk();
+  clearInterval(S.tkTimer);
+  S.tkTimer = setInterval(() => { if (S.page === 'support' && !document.hidden) ACT.loadTk(); else if (S.page !== 'support') clearInterval(S.tkTimer); }, 8000);
+  el('tk_text')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('[data-a="replyTk"]').click(); } });
+};
+
+/* --- Employés & dossiers --- */
+const DSTATUS = { candidat: ['', '⏳ Candidat'], employe: ['on', '✅ Employé'], refuse: ['off', '✖️ Refusé'], parti: ['off', '🚪 Parti'] };
 PAGE.employes = () => {
   const c = C();
-  const ids = employeeIds().sort((a, b) => memName(a).localeCompare(memName(b), 'fr'));
-  const others = S.d.members.filter((m) => !c.employees[m.id]?.channelId);
-  return head('🪪 Employés & dossiers', 'Chaque employé a un salon privé : sa carte d\'identité, ses fiches de paie et son quota en direct. Le dossier est créé automatiquement quand tu acceptes une candidature.') + `
-  <div class="card"><h2>👨‍🍳 Employés (${ids.length})</h2>
-    ${ids.length ? `<div class="tw"><table><tr><th>Employé</th><th>Grade</th><th>Quota</th><th>Dossier</th><th>Pièce d'identité</th><th>Embauché</th><th></th></tr>${ids.map((id) => {
-      const e = c.employees[id] || {};
-      const st = ID_PILL[e.idStatus || 'missing'];
-      const d = doneOf(id), g = goalOf(id);
-      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'"><div><b>${esc(memName(id))}</b>${e.active === false ? ' <span class="pill off">retiré</span>' : ''}${e.infos ? `<br><small class="muted">${esc(e.infos)}</small>` : ''}</div></div></td>
-      <td><select data-empgrade="${id}" style="min-width:130px">${c.pay.grades.map((x) => `<option value="${x.id}"${x.id === (e.grade || c.pay.grades[0]?.id) ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>
-      <td style="min-width:120px"><div class="bar ${d >= g ? 'full' : ''}"><span style="width:${g ? Math.min(100, (d / g) * 100) : 100}%"></span></div><small>${unit(d)} / ${unit(g)}</small></td>
-      <td>${e.channelId ? `<span class="pill">${esc(chName(e.channelId))}</span>` : `<button class="btn ghost sm" data-a="empDossier" data-u="${id}">📁 Créer</button>`}</td>
-      <td><span class="pill ${st[0]}">${st[1]}</span>${e.idStatus === 'received' || e.idStatus === 'verified' || e.idStatus === 'refused' ? `<div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="empPhoto" data-u="${id}">👁️ Voir</button>${e.idStatus !== 'verified' ? `<button class="btn sm" data-a="empId" data-u="${id}" data-ok="1">✅</button>` : ''}${e.idStatus === 'received' ? `<button class="btn ghost sm" data-a="empId" data-u="${id}" data-ok="0">✖️</button>` : ''}</div>` : ''}</td>
-      <td class="muted">${e.hiredAt ? new Date(e.hiredAt).toLocaleDateString('fr-BE') : '—'}</td>
-      <td style="text-align:right">${e.active === false ? `<button class="btn ghost sm" data-a="empActive" data-u="${id}" data-v="1">Réintégrer</button>` : `<button class="btn ghost sm" data-a="empActive" data-u="${id}" data-v="0" title="Ne plus le compter dans la paie">Retirer</button>`}</td></tr>`;
-    }).join('')}</table></div>` : '<div class="empty">Aucun employé pour le moment. Accepte une candidature ou crée un dossier ci-dessous.</div>'}
-    <hr><div class="row"><div style="flex:1;min-width:240px">${memSel('emp_new', others, '— Créer le dossier d\'un membre —')}</div><button class="btn" data-a="empDossierNew">📁 Créer le dossier</button></div>
+  const list = Object.entries(c.dossiers.list).sort((a, b) => (a[1].status === 'employe' ? 0 : 1) - (b[1].status === 'employe' ? 0 : 1) || String(a[1].nom || '').localeCompare(String(b[1].nom || ''), 'fr'));
+  const others = S.d.members.filter((m) => !c.dossiers.list[m.id] || !chById(c.dossiers.list[m.id].channelId));
+  const s = c.service;
+  return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
+  <div class="card"><h2>📁 Dossiers (${list.length})</h2>
+    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th></th></tr>${list.map(([uid, d]) => {
+      const st = DSTATUS[d.status] || ['', d.status];
+      const done = doneOf(uid), goal = goalOf(uid);
+      const ms = (s.totals[uid] || 0) + (s.active[uid] ? Date.now() - s.active[uid] : 0);
+      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(uid))}" onerror="this.style.visibility='hidden'"><div><b>${esc(d.nom || '—')}</b><br><small class="muted">${esc(memName(uid))}${d.infos ? ' · ' + esc(d.infos) : ''}</small></div></div></td>
+      <td><span class="pill ${st[0]}">${st[1]}</span>${d.acceptedAt ? `<br><small class="muted">depuis ${new Date(d.acceptedAt).toLocaleDateString('fr-BE')}</small>` : ''}</td>
+      <td>${chById(d.channelId) ? `<span class="pill">${esc(chName(d.channelId))}</span>` : '<span class="muted">supprimé</span>'}</td>
+      <td>${d.hasId ? `<span class="pill on">✅ Fournie</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
+      <td style="min-width:130px">${d.status === 'employe' ? `<div class="bar ${done >= goal ? 'full' : ''}"><span style="width:${goal ? Math.min(100, (done / goal) * 100) : 100}%"></span></div><small>${unit(done)} / ${unit(goal)}</small>` : '<span class="muted">—</span>'}</td>
+      <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
+      <td style="text-align:right">${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Départ</button>` : ''}</td></tr>`;
+    }).join('')}</table></div>` : '<div class="empty">Aucun dossier pour le moment.</div>'}
     <div id="idview"></div>
   </div>
-  <div class="card"><h2>⚙️ Réglages des dossiers</h2>
-    <div class="grid g2">${F('Catégorie Discord des dossiers', chSel('p_dcat', c.pay.dossierCategory, { kinds: ['category'], none: '— Créée automatiquement —' }), 'Les salons des employés sont créés dedans, visibles seulement par l\'employé et la direction.')}<div></div></div>
-    <div class="actions"><button class="btn" data-a="saveDcat">Enregistrer</button></div>
+  <div class="card"><h2>➕ Créer le dossier d'un employé déjà en place</h2><p class="muted">Pour quelqu'un qui travaille déjà chez vous sans être passé par le recrutement. Le rôle Employés lui est donné.</p>
+    <div class="grid g3">${F('Membre', memSel('dos_user', others))}${F('Prénom Nom RP', I('dos_nom', '', 'maxlength="60" placeholder="Marco Fontana"'))}${F('Âge / téléphone RP', I('dos_infos', '', 'maxlength="80" placeholder="27 ans — 555-0123"'))}</div>
+    <div class="actions"><button class="btn" data-a="dosCreate">📁 Créer le dossier</button></div>
   </div>`;
 };
-ACT.empDossier = (b) => act('emp-dossier', { userId: b.dataset.u });
-ACT.empDossierNew = () => { const id = v('emp_new'); if (!id) return toast('Choisis un membre.', 'err'); return act('emp-dossier', { userId: id }); };
-ACT.empId = (b) => act('emp-id', { userId: b.dataset.u, ok: b.dataset.ok === '1' });
-ACT.empActive = (b) => { if (b.dataset.v === '0' && !confirm(`Retirer ${memName(b.dataset.u)} de la paie ? (son dossier est conservé)`)) return; return act('emp-update', { userId: b.dataset.u, active: b.dataset.v === '1' }); };
-ACT.empPhoto = async (b) => {
-  const j = await act('emp-id-photo', { userId: b.dataset.u }, { reload: false });
-  el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>🪪 Pièce d'identité — ${esc(memName(b.dataset.u))}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div><img class="preview-img" style="max-height:520px" src="${j.image}" alt="Pièce d'identité">`;
+ACT.dosCreate = () => act('dossier-create', { userId: v('dos_user'), nom: v('dos_nom'), infos: v('dos_infos') });
+ACT.dosReask = (b) => { if (confirm('Effacer la photo actuelle et redemander la carte d\'identité ?')) return act('dossier-reask', { userId: b.dataset.u }); };
+ACT.dosDepart = (b) => { const r = prompt(`Départ de ${C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u)} : raison (optionnel)`); if (r === null) return; return act('dossier-depart', { userId: b.dataset.u, raison: r }); };
+ACT.dosPhoto = async (b) => {
+  const j = await act('dossier-photo', { userId: b.dataset.u }, { reload: false });
+  el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>🪪 Carte d'identité — ${esc(C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u))}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div><img class="preview-img" style="max-height:520px" src="${j.image}" alt="Carte d'identité">`;
   el('idview').scrollIntoView({ behavior: 'smooth' });
 };
 ACT.closeId = () => { el('idview').innerHTML = ''; };
-ACT.saveDcat = () => save({ pay: { dossierCategory: v('p_dcat') } });
 
-/* --- Paie & grades --- */
+/* --- Paie --- */
 PAGE.paie = () => {
-  const p = C().pay;
-  S.edit.grades ??= clone(p.grades);
-  return head('💶 Paie & grades', 'Salaire de la semaine = prix par unité jusqu\'au quota + prix (plus élevé) au-delà + prime de classement. Les fiches de paie sont envoyées dans le dossier de chaque employé.') + `
-  <div class="card"><h2>🎖️ Grades</h2><p class="muted">Dans l'ordre de progression. Le bot <b>propose</b> une promotion vers le grade suivant (production exceptionnelle ou régularité au quota) ; tu valides au moment de la paie. 0 = critère désactivé.</p>
-    <div id="grades"></div>
-    <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
-    <hr>
-    <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', p.rankPrimes[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', p.rankPrimes[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', p.rankPrimes[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div>
-    <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et primes</button></div>
+  const c = C(), p = c.pay;
+  const hist = Object.entries(p.history).flatMap(([uid, l]) => l.map((h) => ({ uid, ...h }))).sort((a, b) => b.at - a.at);
+  const unpaid = hist.filter((h) => !h.paid);
+  return head('💶 Paie', 'Chaque semaine, une fiche de paie est envoyée dans le dossier de chaque employé : montant par pièce vendue (réglé dans La carte) ou commission sur le chiffre, + prime d\'objectif, + heures de service.') + `
+  <div class="card"><h2>⚙️ Calcul de la paie</h2>
+    <div class="grid g3">${F('Commission (% du chiffre)', I('pay_com', p.commission, 'type="number" min="0" max="100" step="any"'), 'Pour les menus sans montant « par pièce »')}${F(`Prime si objectif atteint (${esc(c.quota.unit || '$')})`, I('pay_bonus', p.bonus, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F(`Salaire par heure de service (${esc(c.quota.unit || '$')})`, I('pay_hour', p.hourly, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}</div>
+    <div class="actions"><a data-go="carte" style="cursor:pointer;margin-right:auto">🍽️ Régler le montant par pièce de chaque menu →</a><button class="btn" data-a="savePay">Enregistrer</button></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
     <div id="week" style="margin-top:14px"><div class="empty">Calcul de la paie…</div></div>
   </div>
-  <div class="card"><h2>📚 Historique</h2>
-    ${p.history.length ? p.history.map((h, k) => `<details style="border-bottom:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${h.start ? new Date(h.start).toLocaleDateString('fr-BE') : 'début'} → ${new Date(h.end).toLocaleDateString('fr-BE')}</b> · ${h.slips.length} fiche(s) · <b>${num(h.total)} $</b></summary>
-      <div class="tw"><table style="margin-top:8px"><tr><th>#</th><th>Employé</th><th>Grade</th><th>Vendus</th><th>Primes</th><th>Total</th></tr>${h.slips.map((s) => `<tr><td>${s.rank ?? '—'}</td><td>${esc(s.name)}</td><td>${esc(s.gradeName)}${s.promotion ? ` → <b>${esc(s.promotion.toName)}</b>` : ''}</td><td>${num(s.done)} / ${num(s.goal)}</td><td>${num(s.rankPrime + s.prime)} $${s.retenue ? ` <span class="bad-t">−${num(s.retenue)} $</span>` : ''}</td><td><b>${num(s.total)} $</b></td></tr>`).join('')}</table></div></details>`).join('') : '<div class="empty">Aucune semaine clôturée pour le moment.</div>'}
+  <div class="card"><h2>📚 Fiches de paie ${unpaid.length ? `<span class="pill off">${unpaid.length} à payer</span>` : ''}</h2>
+    ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Semaine du</th><th>Chiffre</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${unit(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
   </div>`;
 };
-function drawGrades() {
-  const gs = S.edit.grades;
-  el('grades').innerHTML = gs.map((g, i) => `<div class="list-row graderow">
-    ${F(`Grade ${i + 1}`, `<input data-grade="${i}" data-k="name" value="${esc(g.name)}" maxlength="40">`)}
-    ${F('Prix / unité jusqu\'au quota', `<input data-grade="${i}" data-k="priceBefore" type="number" min="0" step="any" value="${esc(g.priceBefore)}">`)}
-    ${F('Prix / unité au-delà', `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
-    ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
-    ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : `<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>`}
-    <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
-  </div>`).join('');
-}
-const wkTotal = (r) => { const p = Number(v('px_' + r.userId)) || 0, t = Number(v('rx_' + r.userId)) || 0; return Math.max(0, r.salaryBefore + r.salaryAfter + r.rankPrime + p - t); };
 function drawWeek() {
   const w = S.edit.week;
   if (!w) return;
-  el('wkperiod').textContent = `Période : ${w.period} · ${w.rows.length} employé(s)`;
-  if (!w.rows.length) { el('week').innerHTML = '<div class="empty">Aucun employé à payer pour le moment.</div>'; return; }
-  const U = w.unit || 'unités';
-  el('week').innerHTML = `<div class="tw"><table><tr><th>#</th><th>Employé</th><th>Grade</th><th>${esc(U)}</th><th>Jusqu'au quota</th><th>Au-delà</th><th>Prime classement</th><th>Prime exceptionnelle</th><th>Retenue</th><th>Total</th></tr>${w.rows.map((r) => `<tr>
-    <td>${r.rank ? ['🥇', '🥈', '🥉'][r.rank - 1] || r.rank : '—'}</td>
-    <td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasChannel ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
-    <td>${esc(r.gradeName)}</td>
-    <td>${num(r.done)} / ${num(r.goal)} ${r.reached ? '✅' : ''}</td>
-    <td>${num(r.salaryBefore)} $<br><small class="muted">${num(Math.min(r.done, r.goal))} × ${num(r.priceBefore)} $</small></td>
-    <td>${num(r.salaryAfter)} $<br><small class="muted">${num(Math.max(0, r.done - r.goal))} × ${num(r.priceAfter)} $</small></td>
-    <td>${num(r.rankPrime)} $</td>
-    <td><input id="px_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:100px"><input id="pn_${r.userId}" placeholder="Motif" style="width:100px;margin-top:4px"></td>
-    <td><input id="rx_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:100px"><input id="rn_${r.userId}" placeholder="Motif" style="width:100px;margin-top:4px"></td>
-    <td><b id="tot_${r.userId}">${num(wkTotal(r))} $</b></td></tr>`).join('')}</table></div>
-    <p style="text-align:right;margin:10px 4px 0">Masse salariale : <b id="wktot" style="font-size:18px">${num(w.rows.reduce((s, r) => s + wkTotal(r), 0))} $</b></p>
-    <hr><h2>📈 Promotions proposées</h2><p class="muted">Décoche celles que tu refuses. Les promotions validées apparaissent sur la fiche de paie et dans le bilan.</p>
-    ${w.proposals.length ? w.proposals.map((p) => `<div class="list-row" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center">${SW('pa_' + p.userId, true, '')}<div><b>${esc(p.name)}</b> — ${esc(p.fromName)} → <b>${esc(p.toName)}</b><br><small class="muted">${num(p.done)} ${esc(U)}</small></div><input id="pr_${p.userId}" value="${esc(p.reason)}" maxlength="150" placeholder="Motif"></div>`).join('') : '<div class="empty">Aucune promotion proposée cette semaine.</div>'}
-    <hr><div class="row" style="justify-content:space-between">
-      <div class="row"><div style="min-width:220px">${memSel('slip_who', w.rows.map((r) => ({ id: r.userId, name: r.name, username: r.name })), '— Aperçu de la fiche de —')}</div><button class="btn ghost" data-a="slipPreview">👁️ Aperçu</button></div>
-      ${SW('wk_hours', true, 'Remettre aussi les heures de service à zéro')}
-    </div>
-    <img id="slip_img" class="preview-img hidden" alt="Fiche de paie">
-    <div class="actions"><span class="muted">Envoie les fiches dans les dossiers, poste le bilan, puis remet les quotas à zéro.</span><button class="btn" data-a="payClose">💶 Clôturer la semaine et envoyer les fiches</button></div>`;
+  el('wkperiod').textContent = `Depuis le ${w.start ? new Date(w.start).toLocaleDateString('fr-BE') : 'début'} · ${w.rows.length} employé(s) · total ${unit(w.total)}`;
+  el('week').innerHTML = w.rows.length ? `<div class="tw"><table><tr><th>Employé</th><th>Chiffre</th><th>Détail</th><th>À verser</th></tr>${w.rows.map((r) => `<tr><td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasDossier ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
+    <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}</td>
+    <td><small>${r.lines.map((l) => `• ${esc(l.label)}${l.ca != null ? ` — CA ${unit(Math.round(l.ca * 100) / 100)}` : ''} → <b>${unit(Math.round(l.pay * 100) / 100)}</b> <span class="muted">(${esc(l.how)})</span>`).join('<br>') || '—'}</small></td>
+    <td><b>${unit(r.total)}</b></td></tr>`).join('')}</table></div>
+    <div class="actions"><span class="muted">Les fiches arrivent dans les dossiers, avec un bouton « Marquer comme payée ». Le récapitulatif est posté dans le journal de service.</span>
+      <button class="btn ghost" data-a="paySend" data-r="0">📄 Envoyer sans remettre à zéro</button><button class="btn" data-a="paySend" data-r="1">🔄 Envoyer les fiches + nouvelle semaine</button></div>` : '<div class="empty">Aucune vente ni heure de service cette semaine.</div>';
 }
-AFTER.paie = () => { drawGrades(); ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
+AFTER.paie = () => { ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
 ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: false }); S.edit.week = j.week; drawWeek(); };
-ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
-ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
-ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
-ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan') } }, 'Grades et primes enregistrés ✔');
-function weekExtras() {
-  const extras = {};
-  for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
-  return extras;
-}
-ACT.slipPreview = async () => {
-  const id = v('slip_who') || S.edit.week?.rows[0]?.userId;
-  if (!id) return;
-  const j = await act('payslip-preview', { userId: id, extras: weekExtras()[id] }, { reload: false });
-  const i = el('slip_img'); i.src = j.image; i.classList.remove('hidden');
-};
-ACT.payClose = async () => {
+ACT.savePay = () => save({ pay: { commission: v('pay_com'), bonus: v('pay_bonus'), hourly: v('pay_hour') } });
+ACT.paySend = (b) => {
+  const reset = b.dataset.r === '1';
   const w = S.edit.week;
-  if (!w || !w.rows.length) return toast('Rien à payer.', 'err');
-  const total = w.rows.reduce((s, r) => s + wkTotal(r), 0);
-  if (!confirm(`Envoyer ${w.rows.length} fiche(s) de paie (total ${num(total)} $) et remettre les quotas à zéro ?`)) return;
-  const promotions = w.proposals.map((p) => ({ userId: p.userId, accepted: ck('pa_' + p.userId), reason: v('pr_' + p.userId) }));
-  const j = await act('pay-close', { extras: weekExtras(), promotions, resetHours: ck('wk_hours') });
-  (j.warnings || []).forEach((x) => toast(x, 'warn'));
+  if (!confirm(`Envoyer ${w?.rows.length || 0} fiche(s) de paie (total ${unit(w?.total || 0)})${reset ? ' et remettre les quotas et les heures à zéro' : ''} ?`)) return;
+  return act('pay-send', { reset });
 };
+ACT.payPaid = (b) => act('pay-paid', { userId: b.dataset.u, number: b.dataset.n });
 
 /* --- Blanchiment --- */
 PAGE.blanchiment = () => {
-  const l = C().laundering;
-  const pend = l.deposits.filter((d) => d.status === 'pending');
+  const l = C().laundry;
   const now = Date.now();
-  const earned = l.deposits.filter((d) => d.status !== 'cancelled').reduce((s, d) => s + d.fee, 0);
-  const hasCat = C().tickets.categories.some((c) => c.kind === 'blanchiment');
-  const stat = (d) => d.status === 'collected' ? '<span class="pill on">✅ Remis</span>' : d.status === 'cancelled' ? '<span class="pill off">Annulé</span>' : now >= d.readyAt ? '<span class="pill on">🟢 Prêt</span>' : `<span class="pill">⏳ ${fmtH(d.readyAt - now)}</span>`;
-  return head('💸 Blanchiment', `Le client ouvre un ticket « Blanchiment », un membre de l'équipe enregistre le dépôt avec le bouton du ticket : ${l.rate} % sont gardés, le reste est rendu après ${l.hours} h (le client est prévenu automatiquement).`) + `
-  ${hasCat ? '' : '<div class="note warn" style="margin-bottom:18px">Aucun type de ticket « Blanchiment ». Ajoute-en un dans <a data-go="tickets" style="cursor:pointer">Tickets</a> (colonne Type), enregistre puis republie le panneau.</div>'}
+  const st = (d) => d.status === 'collected' ? '<span class="pill on">✅ Récupéré</span>' : d.status === 'ready' || d.readyAt <= now ? '<span class="pill on">🟢 Prêt</span>' : `<span class="pill">⏳ ${fmtH(d.readyAt - now)}</span>`;
+  const open = l.deposits.filter((d) => d.status !== 'collected');
+  const fees = l.deposits.reduce((s, d) => s + (d.fee || 0), 0);
+  const list = [...l.deposits].sort((a, b) => b.at - a.at);
+  return head('💸 Blanchiment', `Panneau « Déposer » sur Discord : ${l.fee} % de la somme sont perdus, le reste est récupérable ${l.hours} h plus tard (le déposant est prévenu).`) + `
   <div class="grid g3" style="margin-bottom:18px">
-    <div class="card stat"><span class="i">⏳</span><div class="n">${pend.length}</div><div class="l">dépôt(s) en cours</div></div>
-    <div class="card stat"><span class="i">💰</span><div class="n">${num(pend.reduce((s, d) => s + d.net, 0))} $</div><div class="l">à rendre aux clients</div></div>
-    <div class="card stat"><span class="i">✂️</span><div class="n">${num(earned)} $</div><div class="l">de commissions</div></div>
+    <div class="card stat"><span class="i">⏳</span><div class="n">${open.length}</div><div class="l">dépôt(s) non récupéré(s)</div></div>
+    <div class="card stat"><span class="i">💰</span><div class="n">${num(open.reduce((s, d) => s + d.net, 0))} $</div><div class="l">à rendre</div></div>
+    <div class="card stat"><span class="i">🔥</span><div class="n">${num(fees)} $</div><div class="l">de frais perdus</div></div>
   </div>
   <div class="split"><div class="card"><h2>⚙️ Réglages</h2>
-    <div class="grid g2">${F('Commission gardée (%)', I('l_rate', l.rate, 'type="number" min="0" max="100" step="any"'))}${F('Délai avant récupération (heures)', I('l_hours', l.hours, 'type="number" min="0" step="any"'))}</div><div style="height:14px"></div>
-    ${F('Salon de suivi (staff)', chSel('l_chan', l.channel, { kinds: ['text'], none: '— Aucun (logs seulement) —' }), 'Chaque dépôt et chaque argent prêt y est signalé')}<div style="height:14px"></div>
-    ${F('Rôles autorisés à enregistrer des dépôts', multi('m_lroles', l.roles), 'En plus de la direction, du staff et des employés')}
+    <div class="grid g2">${F('Frais perdus (%)', I('l_fee', l.fee, 'type="number" min="0" max="100" step="any"'))}${F('Délai avant récupération (heures)', I('l_hours', l.hours, 'type="number" min="0" step="any"'))}</div><div style="height:14px"></div>
+    ${F('Rôle autorisé à déposer', roleSel('l_role', l.role, { none: '— Staff uniquement —' }), 'En plus des admins et du staff des tickets')}
+    <p class="muted" style="font-size:12px">Les dépôts déjà faits gardent leurs conditions.</p>
     <div class="actions"><button class="btn" data-a="saveLaundry">Enregistrer</button></div>
   </div>
-  <div class="card"><h2>➕ Enregistrer un dépôt</h2><p class="muted">Pour un dépôt fait hors ticket. Dans un ticket, utilise plutôt le bouton 💸.</p>
-    ${F('Client', memSel('ld_user', S.d.members))}<div style="height:14px"></div>
-    <div class="grid g2">${F('Montant déposé', I('ld_amount', '', 'placeholder="250000 ou 250k"'))}${F('Note', I('ld_note', '', 'maxlength="150"'))}</div>
-    <p class="muted" id="ld_calc" style="margin:10px 0 0"></p>
-    <div class="actions"><button class="btn" data-a="addLaundry">💸 Enregistrer</button></div>
+  <div class="card"><h2>📨 Publier le panneau</h2><p class="muted">Boutons « Déposer » et « Mes dépôts ». Les dépôts sont postés dans ce salon (privé de préférence).</p>
+    ${F('Salon', chSel('l_chan', l.channel, { kinds: ['text'], none: '— Choisir —' }))}
+    <div class="actions"><button class="btn" data-a="laundryPanel">📨 Publier</button></div>
   </div></div>
   <div class="card"><h2>📋 Dépôts</h2>
-    ${l.deposits.length ? `<div class="tw"><table><tr><th>N°</th><th>Client</th><th>Déposé</th><th>Commission</th><th>À rendre</th><th>Déposé le</th><th>Disponible</th><th>Statut</th><th></th></tr>${l.deposits.slice(0, 100).map((d) => `<tr><td><b>${d.number}</b></td><td>${esc(memName(d.userId))}</td><td>${num(d.amount)} $</td><td class="muted">${num(d.fee)} $ (${d.rate} %)</td><td><b>${num(d.net)} $</b></td><td class="muted">${new Date(d.depositedAt).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</td><td class="muted">${new Date(d.readyAt).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${stat(d)}</td><td style="text-align:right;white-space:nowrap">${d.status === 'pending' ? `${now >= d.readyAt ? `<button class="btn sm" data-a="laundryDone" data-id="${d.id}">✅ Remis</button> ` : ''}<button class="btn ghost sm" data-a="laundryCancel" data-id="${d.id}">Annuler</button>` : ''}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun dépôt pour le moment.</div>'}
+    ${list.length ? `<div class="tw"><table><tr><th>N°</th><th>Déposant</th><th>Pour</th><th>Déposé</th><th>Frais</th><th>À rendre</th><th>Le</th><th>Disponible</th><th>Statut</th><th></th></tr>${list.slice(0, 100).map((d) => `<tr><td><b>${String(d.id).padStart(4, '0')}</b></td><td>${esc(memName(d.userId))}</td><td class="muted">${esc(d.client || '—')}</td><td>${num(d.amount)} $</td><td class="muted">${num(d.fee)} $ (${d.feePct} %)</td><td><b>${num(d.net)} $</b></td><td class="muted">${new Date(d.at).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</td><td class="muted">${new Date(d.readyAt).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${st(d)}</td><td style="text-align:right">${d.status !== 'collected' && d.readyAt <= now ? `<button class="btn sm" data-a="laundryDone" data-id="${d.id}">💰 Récupéré</button>` : ''}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun dépôt pour le moment.</div>'}
   </div>`;
 };
-AFTER.blanchiment = () => {
-  S.live = () => {
-    const a = String(v('ld_amount')).toLowerCase().replace(/[\s$€]/g, '').replace(',', '.');
-    const m = a.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
-    const n = m ? Number(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1) : 0;
-    const r = Number(v('l_rate')) || 0, h = Number(v('l_hours')) || 0;
-    el('ld_calc').textContent = n ? `Commission ${num(Math.round((n * r) / 100))} $ · à rendre ${num(n - Math.round((n * r) / 100))} $ dans ${h} h` : '';
-  };
-};
-ACT.saveLaundry = () => save({ laundering: { rate: v('l_rate'), hours: v('l_hours'), channel: v('l_chan'), roles: M('m_lroles') } });
-ACT.addLaundry = () => act('laundry-add', { userId: v('ld_user'), amount: v('ld_amount'), note: v('ld_note') });
-ACT.laundryDone = (b) => { if (confirm('Confirmer que l\'argent a été remis au client ?')) return act('laundry-collect', { id: b.dataset.id }); };
-ACT.laundryCancel = (b) => { if (confirm('Annuler ce dépôt ?')) return act('laundry-cancel', { id: b.dataset.id }); };
+ACT.saveLaundry = () => save({ laundry: { fee: v('l_fee'), hours: v('l_hours'), role: v('l_role') } });
+ACT.laundryPanel = () => act('laundry-panel', { channelId: v('l_chan') });
+ACT.laundryDone = (b) => { if (confirm('Marquer ce dépôt comme récupéré (argent rendu) ?')) return act('laundry-collect', { id: b.dataset.id }); };
 
 /* --- actions générales --- */
 ACT.reload = async () => { if (S.d && S.d.botOnline !== undefined) { try { await api("POST", `/api/guild/${S.gid}/action`, { type: "refresh" }); } catch {} } await load(); S.multi = {}; S.edit = {}; render(); toast("Données actualisées."); };
