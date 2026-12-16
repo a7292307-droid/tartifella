@@ -919,7 +919,7 @@ PAGE.employes = () => {
       <td>${d.idPending && !d.hasId ? `<span class="pill">📸 À valider</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn sm" data-a="dosId" data-u="${uid}" data-ok="1">✅ Valider</button><button class="btn ghost sm" data-a="dosId" data-u="${uid}" data-ok="0">✖️</button></div>` : d.hasId ? `<span class="pill on">✅ Vérifiée</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
       <td style="min-width:130px">${d.status === 'employe' ? `<div class="bar ${done >= goal ? 'full' : ''}"><span style="width:${goal ? Math.min(100, (done / goal) * 100) : 100}%"></span></div><small>${unit(done)} / ${unit(goal)}</small>` : '<span class="muted">—</span>'}</td>
       <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}" title="Modifier les données RP">✏️ Données RP</button> ${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Départ</button>` : ''}</td></tr>`;
+      <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}" title="Modifier les données RP">✏️ Données RP</button> ${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Renvoyer</button>` : ''}</td></tr>`;
     }).join('')}</table></div>` : '<div class="empty">Aucun dossier pour le moment.</div>'}
     <div id="idview"></div>
   </div>
@@ -946,7 +946,7 @@ ACT.dosEditSave = (b) => act('dossier-edit', { userId: b.dataset.u, nom: v('de_n
 ACT.dosId = (b) => { if (b.dataset.ok === '0' && !confirm('Refuser cette carte d\'identité ? Une nouvelle photo sera demandée.')) return; return act('dossier-id', { userId: b.dataset.u, ok: b.dataset.ok === '1' }); };
 ACT.dosCreate = () => act('dossier-create', { userId: v('dos_user'), nom: v('dos_nom'), infos: v('dos_infos') });
 ACT.dosReask = (b) => { if (confirm('Effacer la photo actuelle et redemander la carte d\'identité ?')) return act('dossier-reask', { userId: b.dataset.u }); };
-ACT.dosDepart = (b) => { const r = prompt(`Départ de ${C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u)} : raison (optionnel)`); if (r === null) return; return act('dossier-depart', { userId: b.dataset.u, raison: r }); };
+ACT.dosDepart = (b) => { const r = prompt(`Renvoyer ${C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u)} ?\nTous ses rôles seront retirés sauf Citoyen (le dossier est gardé).\n\nRaison (optionnel) :`); if (r === null) return; return act('dossier-depart', { userId: b.dataset.u, raison: r }); };
 ACT.dosPhoto = async (b) => {
   const j = await act('dossier-photo', { userId: b.dataset.u }, { reload: false });
   el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>🪪 Carte d'identité — ${esc(C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u))}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div><img class="preview-img" style="max-height:520px" src="${j.image}" alt="Carte d'identité">`;
