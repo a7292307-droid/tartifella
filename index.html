@@ -365,7 +365,7 @@ const NAV = [
   ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
   ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
-  ["Services", [["blanchiment", "💸", "Blanchiment"]]],
+  ["Services", [["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
 let ME = null;
@@ -1050,7 +1050,7 @@ function drawGrades() {
     ${F(`$ / ${esc(uName())} après quota`, `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
     ${F('% du prix de vente', `<input data-grade="${i}" data-k="percent" type="number" min="0" max="1000" step="any" value="${esc(g.percent || 0)}" title="0 = payé au prix par ${esc(uName())} ci-contre">`, Number(g.percent) > 0 ? `<span class="ok">${num(g.percent)} % de ${money(salePriceV())} / ${esc(uName())}</span>` : '0 = prix fixe')}
     ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
-    <label class="f" style="align-self:center"><span><input type="checkbox" data-grade="${i}" data-k="noQuota"${g.noQuota ? ' checked' : ''}> Pas de quota</span><small class="muted">pas d'avertissement auto</small></label>
+    <div class="f" style="align-self:center;gap:6px"><label><input type="checkbox" data-grade="${i}" data-k="noQuota"${g.noQuota ? ' checked' : ''}> Pas de quota</label><small class="muted" style="margin-top:-4px">pas d'avertissement auto</small><label><input type="checkbox" data-grade="${i}" data-k="noRank"${g.noRank ? ' checked' : ''}> Hors classement</label></div>
     ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : '<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>'}
     <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
   </div>`).join('');
@@ -1185,6 +1185,72 @@ ACT.accAdd = () => { const id = v("acc_m"); if (!id) throw new Error("Choisis le
 ACT.accDel = (b) => { const a = S.acc.accounts.find((x) => x.key === b.dataset.key); if (confirm(`Supprimer le compte de ${a.name} ? Il ne pourra plus se connecter au site.`)) return accOp({ op: "remove", key: a.key }); };
 ACT.accUnlink = (b) => { if (confirm("Délier ce compte de son Discord ? Tu pourras choisir un autre membre.")) return accOp({ op: "edit", key: b.dataset.key, discordId: null }); };
 
+/* --- Factures --- */
+const stat = (i, n, l) => `<div class="card stat"><span class="i">${i}</span><div class="n">${n}</div><div class="l">${l}</div></div>`;
+const INV = () => C().invoices || { list: [], counter: 0, channel: null, quota: false };
+const fN = (n) => 'F-' + String(n).padStart(4, '0');
+function invLines() { if (!S.inv) S.inv = { lines: [{ item: '', qty: 1 }] }; return S.inv.lines; }
+function invCalc() {
+  const items = C().menu.items;
+  const lines = invLines().map((l) => { const it = items.find((x) => x.id === l.item); const q = Math.max(0, Math.round(Number(l.qty) || 0)); return { it, q, total: it ? it.price * q : 0 }; });
+  const sub = lines.reduce((s, l) => s + l.total, 0), disc = Math.max(0, Math.min(100, Number(el('inv_disc')?.value) || 0));
+  return { lines, sub, disc, total: Math.round((sub - sub * disc / 100) * 100) / 100, qty: lines.reduce((s, l) => s + (l.it ? l.q : 0), 0) };
+}
+function invRefresh() {
+  const c = invCalc();
+  c.lines.forEach((l, k) => { const x = el('invlt_' + k); if (x) x.textContent = l.it ? money(l.total) : '—'; const p = el('invlp_' + k); if (p) p.textContent = l.it ? money(l.it.price) : '—'; });
+  const t = el('inv_total'); if (t) t.innerHTML = `${c.disc ? `<small class="muted">Sous-total ${money(c.sub)} · remise ${num(c.disc)} % (− ${money(c.sub * c.disc / 100)})</small><br>` : ''}<span style="font-size:13px" class="muted">${num(c.qty)} article(s) · Total</span> <b style="font-size:26px">${money(c.total)}</b>`;
+}
+PAGE.factures = () => {
+  const c = C(), v = INV(), items = c.menu.items;
+  const opts = (sel) => `<option value="">— Produit —</option>` + items.map((x) => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${esc(x.name)} — ${money(x.price)}</option>`).join('');
+  const L = invLines();
+  const unpaid = v.list.filter((x) => x.status !== 'paid');
+  const week = Date.now() - 7 * 864e5;
+  return head('🧾 Factures', 'Choisis les produits de la carte et les quantités : les prix et le total se calculent tout seuls. La facture (en image) est postée sur Discord, et envoyée en MP au client si tu choisis son compte. Sur Discord : <code>/facture</code>.') + `
+  <div class="grid g3" style="margin-bottom:18px">${stat('🧾', v.list.length, 'factures au total')}${stat('⏳', money(unpaid.reduce((s, x) => s + x.total, 0)), `à encaisser (${unpaid.length})`)}${stat('💵', money(v.list.filter((x) => x.at > week).reduce((s, x) => s + x.total, 0)), 'facturé sur 7 jours')}</div>
+  ${items.length ? '' : '<div class="note warn" style="margin-bottom:18px">⚠ La carte est vide : ajoute tes produits et leurs prix dans <a href="#carte" data-go="carte">La carte</a>.</div>'}
+  <div class="card"><h2>➕ Nouvelle facture</h2>
+    <div class="grid g3">${F('Client *', I('inv_client', S.inv?.client || '', 'maxlength="60" placeholder="Nom RP ou entreprise"'))}${F('Compte Discord du client', memSel('inv_cid', S.d.members, '— Aucun (pas de MP) —'), 'Il reçoit la facture en message privé')}${F('Vendeur', memSel('inv_seller', S.d.members, '— Aucun —'), 'Apparaît sur la facture')}</div>
+    <div class="tw" style="margin-top:14px"><table><tr><th>Produit</th><th>Prix unitaire</th><th style="width:140px">Quantité</th><th>Total</th><th></th></tr>
+      ${L.map((l, k) => `<tr><td><select data-invl="${k}" data-k="item" style="min-width:260px">${opts(l.item)}</select></td><td id="invlp_${k}" class="muted">—</td><td><input data-invl="${k}" data-k="qty" type="number" min="1" step="1" value="${esc(l.qty)}"></td><td><b id="invlt_${k}">—</b></td><td>${L.length > 1 ? `<button class="btn ghost sm" data-a="invDelLine" data-k="${k}">✖</button>` : ''}</td></tr>`).join('')}
+    </table></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="invAddLine">+ Ajouter un produit</button></div>
+    <hr>
+    <div class="grid g3">${F('Remise (%)', I('inv_disc', S.inv?.disc || 0, 'type="number" min="0" max="100" step="any"'))}${F('Note (optionnel)', I('inv_note', S.inv?.note || '', 'maxlength="200" placeholder="Commande pour l\'événement…"'))}${F('Poster aussi dans', chSel('inv_chan', null, { none: '— Seulement le salon des factures —' }))}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px;align-items:flex-end">
+      <div>${SW('inv_quota', !!v.quota, 'Ajouter les articles au quota du vendeur', 'Évite de saisir la vente deux fois dans /quota')}</div>
+      <div style="text-align:right"><div id="inv_total"></div><button class="btn" data-a="invCreate" style="margin-top:8px">🧾 Créer la facture</button></div>
+    </div>
+  </div>
+  <div class="card"><h2>📚 Factures (${v.list.length})</h2>
+    ${v.list.length ? `<div class="tw"><table><tr><th>N°</th><th>Date</th><th>Client</th><th>Vendeur</th><th>Détail</th><th>Total</th><th>Statut</th><th></th></tr>${v.list.slice(0, 200).map((x) => `<tr><td><b>${fN(x.n)}</b></td><td class="muted" style="white-space:nowrap">${new Date(x.at).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}</td><td><b>${esc(x.client)}</b>${x.clientId ? `<br><small class="muted">@${esc(x.clientTag || memName(x.clientId))}</small>` : ''}</td><td>${esc(x.byId ? memName(x.byId) : x.byName || '—')}</td>
+      <td><small>${x.lines.map((l) => `${esc(l.name)} × ${num(l.qty)}`).join('<br>')}${x.discount ? `<br><span class="muted">remise ${num(x.discount)} %</span>` : ''}</small></td><td><b>${money(x.total)}</b></td>
+      <td>${x.status === 'paid' ? `<span class="pill on">✅ Payée</span>` : `<span class="pill off">⏳ À payer</span>`}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-a="invImg" data-n="${x.n}">👁️</button> ${x.status === 'paid' ? `<button class="btn ghost sm" data-a="invPaid" data-n="${x.n}" data-p="0" title="Remettre à payer">↺</button>` : `<button class="btn sm" data-a="invPaid" data-n="${x.n}" data-p="1">💸 Payée</button>`} <button class="btn bad sm" data-a="invDel" data-n="${x.n}" title="Supprimer">🗑️</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune facture pour l\'instant.</div>'}
+    <div id="invview"></div>
+  </div>
+  <div class="card"><h2>⚙️ Réglages</h2><div class="grid g3">${F('Salon des factures', chSel('inv_set_chan', v.channel, { none: '— Aucun —' }), 'Chaque facture y est copiée (archive)')}<div style="align-self:end">${SW('inv_set_quota', !!v.quota, 'Ajouter au quota par défaut', 'Pour /facture et le site')}</div><div></div></div>
+    <div class="actions"><button class="btn" data-a="invSettings">Enregistrer</button></div></div>`;
+};
+AFTER.factures = () => { invRefresh(); if (S.inv?.cid) el('inv_cid').value = S.inv.cid; if (S.inv?.seller) el('inv_seller').value = S.inv.seller; else if (ME?.uid && S.d.members.some((m) => m.id === ME.uid)) el('inv_seller').value = ME.uid; };
+const invKeep = () => { S.inv = { ...S.inv, client: v('inv_client'), cid: v('inv_cid'), seller: v('inv_seller'), disc: v('inv_disc'), note: v('inv_note') }; };
+ACT.invAddLine = () => { invKeep(); invLines().push({ item: '', qty: 1 }); render(); };
+ACT.invDelLine = (b) => { invKeep(); invLines().splice(+b.dataset.k, 1); render(); };
+ACT.invCreate = async () => {
+  const c = invCalc();
+  if (!v('inv_client').trim()) throw new Error('Indique le nom du client.');
+  if (!c.lines.some((l) => l.it && l.q > 0)) throw new Error('Ajoute au moins un produit avec une quantité.');
+  if (!confirm(`Créer la facture pour ${v('inv_client')} : ${money(c.total)} ?`)) return;
+  await act('invoice-create', { client: v('inv_client'), clientId: v('inv_cid'), sellerId: v('inv_seller'), discount: v('inv_disc'), note: v('inv_note'), channelId: v('inv_chan'), quota: ck('inv_quota'), lines: invLines().filter((l) => l.item).map((l) => ({ item: l.item, qty: l.qty })) });
+  S.inv = null; render();
+};
+ACT.invPaid = (b) => act('invoice-paid', { n: +b.dataset.n, paid: b.dataset.p === '1' });
+ACT.invDel = (b) => { if (confirm(`Supprimer la facture ${fN(+b.dataset.n)} ? Le message Discord est supprimé, et les articles retirés du quota s'ils y avaient été ajoutés.`)) return act('invoice-delete', { n: +b.dataset.n }); };
+ACT.invImg = async (b) => { el('invview').innerHTML = '<div class="loading" style="min-height:120px">Génération…</div>'; const j = await act('invoice-image', { n: +b.dataset.n }, { reload: false }); el('invview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>${fN(+b.dataset.n)}</h2><button class="btn ghost sm" data-a="invImgClose">Fermer</button></div><img src="${j.image}" style="max-width:100%;border-radius:14px">`; el('invview').scrollIntoView({ behavior: 'smooth' }); };
+ACT.invImgClose = () => { el('invview').innerHTML = ''; };
+ACT.invSettings = () => act('invoice-settings', { channel: v('inv_set_chan'), quota: ck('inv_set_quota') });
+
 /* --- actions générales --- */
 ACT.reload = async () => { if (S.d && S.d.botOnline !== undefined) { try { await api("POST", `/api/guild/${S.gid}/action`, { type: "refresh" }); } catch {} } await load(); S.multi = {}; S.edit = {}; render(); toast("Données actualisées."); };
 ACT.logout = async () => { try { await api("POST", "/api/logout"); } catch {} TOKEN = null; try { localStorage.removeItem("tf_token"); } catch {} showLogin(); };
@@ -1208,6 +1274,8 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
+  if (t.dataset.invl !== undefined) { invLines()[+t.dataset.invl][t.dataset.k] = t.value; invRefresh(); }
+  if (t.id === 'inv_disc') invRefresh();
   if (t.dataset.grade !== undefined) S.edit.grades[+t.dataset.grade][t.dataset.k] = t.type === "checkbox" ? t.checked : t.dataset.k === "roleId" ? t.value || null : t.value;
   if (/^(px|rx)_/.test(t.id) && S.edit.week) {
     for (const r of S.edit.week.rows) { const x = el("tot_" + r.userId); if (x) x.textContent = money(wkTotal(r)); }
