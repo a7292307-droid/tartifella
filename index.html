@@ -79,7 +79,7 @@ tr:last-child td{border-bottom:none}
 code{font-family:Consolas,"Cascadia Mono",monospace}
 .list-row{display:grid;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1532;margin-bottom:10px}
 .catrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto}
-.graderow{grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,.8fr)) minmax(0,1fr) repeat(2,minmax(0,.8fr)) auto}
+.graderow{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.7fr)) minmax(0,1fr) minmax(0,.75fr) repeat(2,minmax(0,.75fr)) auto}
 .itemrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 110px minmax(0,1.5fr) auto}
 @media(max-width:1050px){.catrow,.itemrow,.graderow{grid-template-columns:1fr 1fr}}
 .tools{display:flex;gap:4px}
@@ -199,6 +199,7 @@ details.lpw[open] summary{margin-bottom:12px}
 .tkemb small{color:var(--mut)}.tkemb img,.tkatt img{max-width:260px;max-height:220px;border-radius:6px;display:block}
 .tkatt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+.linkbtn{all:unset;cursor:pointer;color:#93c5fd;font-size:12px}.linkbtn:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -682,12 +683,13 @@ PAGE.quotas = () => {
     ${ppl.length ? `<div class="tw"><table><tr><th>Employé</th><th style="width:28%">Progression</th><th>Objectif perso</th><th>Ajouter / retirer</th><th></th></tr>${ppl.map((id) => {
       const d = doneOf(id), g = goalOf(id), pct = g ? Math.min(100, Math.round((d / g) * 100)) : 100;
       const hist = (q.history[id] || []).slice(0, 4).map((h) => `${h.amount > 0 ? "+" : "−"}${num(Math.abs(h.amount))} ${ago(h.at)}${h.note ? " — " + h.note : ""}`).join("\n");
-      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'"><div><b>${esc(memName(id))}</b>${hist ? `<br><small class="muted" title="${esc(hist)}">📜 ${(q.history[id] || []).length} entrée(s)</small>` : ""}</div></div></td>
+      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'"><div><b>${esc(memName(id))}</b>${hist ? `<br><button class="linkbtn" data-a="qhist" data-u="${id}" title="Voir le détail">📜 ${(q.history[id] || []).length} entrée(s) ▸</button>` : ""}</div></div></td>
       <td><div class="bar ${d >= g ? "full" : ""}"><span style="width:${pct}%"></span></div><small><b>${unit(d)}</b> / ${unit(g)} · ${g ? Math.round((d / g) * 100) : 100} %${d >= g ? " ✅" : ""}</small></td>
       <td><input id="qg_${id}" type="number" min="0" step="any" value="${q.goals[id] ?? ""}" placeholder="${esc(q.goal)}" style="width:110px"></td>
       <td><div class="row" style="flex-wrap:nowrap"><input id="qa_${id}" type="number" min="0" step="any" placeholder="Qté" style="width:80px"><input id="qn_${id}" placeholder="Note (optionnel)" style="min-width:120px"><button class="icon" title="Ajouter" data-a="qadd" data-u="${id}" data-s="1">➕</button><button class="icon" title="Retirer" data-a="qadd" data-u="${id}" data-s="-1">➖</button></div></td>
       <td><button class="btn ghost sm" data-a="qset" data-u="${id}">✏️ Total</button></td></tr>`;
     }).join("")}</table></div>` : '<div class="empty">Aucun employé. Définis le rôle Employés (page Salons & rôles) ou ajoute quelqu\'un ci-dessous.</div>'}
+    <div id="qhistview"></div>
     <div class="row" style="margin-top:14px"><div style="flex:1;min-width:220px">${memSel("q_addm", others, "— Ajouter un membre à la liste —")}</div><button class="btn ghost" data-a="qextra">Ajouter</button></div>
     <div class="actions"><button class="btn bad" data-a="qreset">🗓️ Nouvelle semaine (fiches de paie + bilan + remise à zéro)</button><button class="btn" data-a="saveQuota">Enregistrer réglages et objectifs</button></div>
   </div>`;
@@ -699,6 +701,16 @@ ACT.saveQuota = () => {
 };
 ACT.qadd = (b) => { const id = b.dataset.u, n = Number(v("qa_" + id)); if (!n) return toast("Indique une quantité.", "err"); return act("quota-add", { userId: id, amount: n * +b.dataset.s, note: v("qn_" + id) }); };
 ACT.qset = (b) => { const id = b.dataset.u; const x = prompt(`Nouveau total pour ${memName(id)} :`, doneOf(id)); if (x === null) return; return act("quota-set", { userId: id, value: x.replace(",", ".") }); };
+ACT.qhist = (b) => {
+  const id = b.dataset.u, l = C().quota.history[id] || [];
+  const by = (h) => h.site ? `🌐 ${h.site}` : h.by === S.d.botId ? '🌐 Site' : memName(h.by);
+  el('qhistview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>📜 Entrées de ${esc(memName(id))} — total ${unit(doneOf(id))}</h2><button class="btn ghost sm" data-a="qhistClose">Fermer</button></div>
+    <p class="muted">Qui a ajouté quoi, et quand. Supprime une entrée erronée : le total est corrigé.</p>
+    ${l.length ? `<div class="tw"><table><tr><th>Quand</th><th>Quantité</th><th>Saisi par</th><th>Note</th><th></th></tr>${l.map((h) => `<tr><td class="muted" style="white-space:nowrap">${new Date(h.at).toLocaleString('fr-BE')}</td><td><b class="${h.amount < 0 ? 'bad-t' : ''}">${h.amount > 0 ? '+' : '−'}${num(Math.abs(h.amount))}</b></td><td>${esc(by(h))}</td><td>${esc(h.note || '')}</td><td style="text-align:right"><button class="btn ghost sm" data-a="qdel" data-u="${id}" data-at="${h.at}">🗑️ Supprimer</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune entrée.</div>'}`;
+  el('qhistview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+ACT.qhistClose = () => { el('qhistview').innerHTML = ''; };
+ACT.qdel = async (b) => { if (!confirm('Supprimer cette entrée ? Le total sera corrigé.')) return; await act('quota-entry-del', { userId: b.dataset.u, at: +b.dataset.at }); ACT.qhist(b); };
 ACT.qextra = () => { const id = v("q_addm"); if (!id) return; (S.edit.extra ||= []).push(id); render(); };
 ACT.qreset = () => { if (confirm("Créer les fiches de paie, poster le bilan puis remettre les quotas et les heures à zéro ?")) return act("quota-reset"); };
 
@@ -908,7 +920,7 @@ PAGE.employes = () => {
   const s = c.service;
   return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
   <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Dossiers (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
-    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th></th></tr>${list.map(([uid, d]) => {
+    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th>⚠️ Avert.</th><th></th></tr>${list.map(([uid, d]) => {
       const st = DSTATUS[d.status] || ['', d.status];
       const done = doneOf(uid), goal = goalOf(uid);
       const ms = (s.totals[uid] || 0) + (s.active[uid] ? Date.now() - s.active[uid] : 0);
@@ -919,10 +931,12 @@ PAGE.employes = () => {
       <td>${d.idPending && !d.hasId ? `<span class="pill">📸 À valider</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn sm" data-a="dosId" data-u="${uid}" data-ok="1">✅ Valider</button><button class="btn ghost sm" data-a="dosId" data-u="${uid}" data-ok="0">✖️</button></div>` : d.hasId ? `<span class="pill on">✅ Vérifiée</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
       <td style="min-width:130px">${d.status === 'employe' ? `<div class="bar ${done >= goal ? 'full' : ''}"><span style="width:${goal ? Math.min(100, (done / goal) * 100) : 100}%"></span></div><small>${unit(done)} / ${unit(goal)}</small>` : '<span class="muted">—</span>'}</td>
       <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
+      <td>${warnCell(uid)}</td>
       <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}" title="Modifier les données RP">✏️ Données RP</button> ${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Renvoyer</button>` : ''}</td></tr>`;
     }).join('')}</table></div>` : '<div class="empty">Aucun dossier pour le moment.</div>'}
     <div id="idview"></div>
   </div>
+  ${warnCard()}
   <div class="card"><h2>➕ Créer le dossier d'un employé déjà en place</h2><p class="muted">Pour quelqu'un qui travaille déjà chez vous sans être passé par le recrutement. Le rôle Employés lui est donné.</p>
     <div class="grid g3">${F('Membre', memSel('dos_user', others))}${F('Prénom Nom RP', I('dos_nom', '', 'maxlength="60" placeholder="Marco Fontana"'))}${F('Âge / téléphone RP', I('dos_infos', '', 'maxlength="80" placeholder="27 ans — 555-0123"'))}</div>
     <div class="actions"><button class="btn" data-a="dosCreate">📁 Créer le dossier</button></div>
@@ -953,6 +967,39 @@ ACT.dosPhoto = async (b) => {
   el('idview').scrollIntoView({ behavior: 'smooth' });
 };
 ACT.closeId = () => { el('idview').innerHTML = ''; };
+/* avertissements */
+const WR = () => C().warns || { roles: [null, null, null], list: {}, autoQuota: true, channel: null };
+const warnsOf = (uid) => WR().list?.[uid] || [];
+const whoW = (x) => x.auto ? '🤖 automatique' : x.by ? (/^\d+$/.test(x.by) ? memName(x.by) : x.by) : '—';
+function warnCell(uid) {
+  const l = warnsOf(uid), n = l.length;
+  const tip = l.map((x, k) => `${k + 1}. ${new Date(x.at).toLocaleDateString('fr-BE')} — ${x.reason}`).join('\n');
+  return `<button class="btn ${n >= 3 ? 'bad' : 'ghost'} sm" data-a="warnView" data-u="${uid}" title="${esc(tip || 'Aucun avertissement')}">${n ? `⚠️ ${n}/3` : '—'}</button>`;
+}
+function warnCard() {
+  const w = WR();
+  const all = Object.entries(w.list || {}).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+  return `<div class="card"><h2>⚠️ Avertissements</h2><p class="muted">3 niveaux : chaque avertissement donne le rôle du niveau (Avert 1 → 2 → 3). Au 3e, une alerte est postée pour envisager un licenciement. Tu peux aussi donner le rôle directement sur Discord ou faire <code>/avertissement donner</code> : le site se met à jour.</p>
+    ${all.length ? `<div class="tw"><table><tr><th>Employé</th><th>Niveau</th><th>Raisons</th><th></th></tr>${all.map(([uid, l]) => `<tr><td><b>${esc(C().dossiers.list[uid]?.nom || memName(uid))}</b></td><td><span class="pill ${l.length >= 3 ? 'off' : ''}">⚠️ ${l.length}/3</span></td><td>${l.map((x, k) => `<div><small class="muted">${k + 1}. ${new Date(x.at).toLocaleDateString('fr-BE')} · ${esc(whoW(x))}</small><br>${esc(x.reason)}</div>`).join('')}</td><td><button class="btn ghost sm" data-a="warnView" data-u="${uid}">Gérer</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun employé averti.</div>'}
+    <hr><div class="grid g3">${F('Donner un avertissement à', memSel('w_user', S.d.members.filter((m) => C().dossiers.list[m.id]?.status === 'employe' || m.employee)))}${F('Raison *', I('w_reason', '', 'maxlength="300" placeholder="Retard, comportement, quota…"'))}<div style="align-self:end"><button class="btn" data-a="warnAdd">⚠️ Avertir</button></div></div>
+    <hr><h2 style="font-size:15px">Réglages</h2>
+    <div class="grid g3">${[0, 1, 2].map((k) => F(`Rôle Avert ${k + 1}`, roleSel('w_r' + k, w.roles?.[k] || null, { none: `— rôle nommé « Avert ${k + 1} » —`, assignable: true }))).join('')}</div><div style="height:12px"></div>
+    <div class="grid g3">${F('Salon de l\'alerte (3 avertissements)', chSel('w_chan', w.channel, { none: '— Salon du bilan / journal —' }))}<div style="align-self:end">${SW('w_auto', w.autoQuota !== false, 'Avertissement automatique si le quota n\'est pas atteint', 'À la fin de semaine (une fois par semaine). Les grades « pas de quota » et les objectifs à 0 ne sont pas concernés.')}</div><div></div></div>
+    <div class="actions"><button class="btn" data-a="warnSave">Enregistrer les réglages</button></div>
+  </div>`;
+}
+ACT.warnAdd = () => { if (!v('w_user') || !v('w_reason').trim()) throw new Error('Choisis l\'employé et indique la raison.'); return act('warn-add', { userId: v('w_user'), reason: v('w_reason') }); };
+ACT.warnSave = () => act('warn-settings', { roles: [v('w_r0'), v('w_r1'), v('w_r2')], channel: v('w_chan'), autoQuota: ck('w_auto') });
+ACT.warnView = (b) => {
+  const uid = b.dataset.u, l = warnsOf(uid);
+  el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>⚠️ Avertissements — ${esc(C().dossiers.list[uid]?.nom || memName(uid))} (${l.length}/3)</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div>
+    ${l.length ? `<div class="tw"><table><tr><th>#</th><th>Date</th><th>Raison</th><th>Par</th><th></th></tr>${l.map((x, k) => `<tr><td><b>${k + 1}</b></td><td class="muted">${new Date(x.at).toLocaleString('fr-BE')}</td><td>${esc(x.reason)}</td><td class="muted">${esc(whoW(x))}</td><td style="text-align:right"><button class="btn ghost sm" data-a="warnEdit" data-u="${uid}" data-k="${k}">✏️ Raison</button> <button class="btn ghost sm" data-a="warnDel" data-u="${uid}" data-k="${k}">Retirer</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun avertissement.</div>'}
+    <div class="row" style="margin-top:12px"><input id="wv_reason" maxlength="300" placeholder="Raison du nouvel avertissement" style="flex:1"><button class="btn" data-a="warnAdd2" data-u="${uid}">⚠️ Avertir</button></div>`;
+  el('idview').scrollIntoView({ behavior: 'smooth' });
+};
+ACT.warnAdd2 = async (b) => { if (!v('wv_reason').trim()) throw new Error('Indique la raison.'); await act('warn-add', { userId: b.dataset.u, reason: v('wv_reason') }); ACT.warnView(b); };
+ACT.warnEdit = async (b) => { const x = warnsOf(b.dataset.u)[+b.dataset.k]; const r = prompt('Raison de l\'avertissement :', x?.reason || ''); if (r === null || !r.trim()) return; await act('warn-edit', { userId: b.dataset.u, index: +b.dataset.k, reason: r }); ACT.warnView(b); };
+ACT.warnDel = async (b) => { if (!confirm('Retirer cet avertissement ?')) return; await act('warn-remove', { userId: b.dataset.u, index: +b.dataset.k }); ACT.warnView(b); };
 
 /* --- Paie & grades --- */
 PAGE.paie = () => {
@@ -967,7 +1014,7 @@ PAGE.paie = () => {
     <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
     <hr>
     <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', rp[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', rp[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', rp[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div><div style="height:14px"></div>
-    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}<div></div></div>
+    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F(`Prix de vente d'une ${esc(uName())} ($)`, I('pay_sale', p.salePrice ?? 0, 'type="number" min="0" step="any"'), 'Sert aux grades payés en % (ex : patron à 100 %)')}</div>
     <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et la paie</button></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
@@ -977,13 +1024,16 @@ PAGE.paie = () => {
     ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Grade</th><th>Semaine du</th><th>Ventes</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${esc(h.grade || '—')}${h.promotion ? `<br><small class="ok">↑ ${esc(h.promotion)}</small>` : ''}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${money(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
   </div>`;
 };
+const salePriceV = () => Number(el('pay_sale')?.value ?? C().pay.salePrice) || 0;
 function drawGrades() {
   const gs = S.edit.grades;
   el('grades').innerHTML = gs.map((g, i) => `<div class="list-row graderow">
     ${F(`Grade ${i + 1}`, `<input data-grade="${i}" data-k="name" value="${esc(g.name)}" maxlength="40">`)}
     ${F(`$ / ${esc(uName())} jusqu'au quota`, `<input data-grade="${i}" data-k="priceBefore" type="number" min="0" step="any" value="${esc(g.priceBefore)}">`)}
     ${F(`$ / ${esc(uName())} après quota`, `<input data-grade="${i}" data-k="priceAfter" type="number" min="0" step="any" value="${esc(g.priceAfter)}">`)}
+    ${F('% du prix de vente', `<input data-grade="${i}" data-k="percent" type="number" min="0" max="1000" step="any" value="${esc(g.percent || 0)}" title="0 = payé au prix par ${esc(uName())} ci-contre">`, Number(g.percent) > 0 ? `<span class="ok">${num(g.percent)} % de ${money(salePriceV())} / ${esc(uName())}</span>` : '0 = prix fixe')}
     ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
+    <label class="f" style="align-self:center"><span><input type="checkbox" data-grade="${i}" data-k="noQuota"${g.noQuota ? ' checked' : ''}> Pas de quota</span><small class="muted">pas d'avertissement auto</small></label>
     ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : '<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>'}
     <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
   </div>`).join('');
@@ -1002,8 +1052,8 @@ function drawWeek() {
     <td><div class="who"><img class="av" src="${esc(memAv(r.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name)}</b>${r.hasDossier ? '' : '<br><small class="bad-t">pas de dossier (MP)</small>'}</div></div></td>
     <td>${esc(r.gradeName)}</td>
     <td>${unit(r.done)} / ${unit(r.goal)} ${r.reached ? '✅' : ''}</td>
-    <td>${money(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${money(r.priceBefore)}</small></td>
-    <td>${money(r.salaryAfter)}<br><small class="muted">${num(r.after)} × ${money(r.priceAfter)}</small></td>
+    ${r.percent ? `<td colspan="2">${money(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${money(r.salePrice)} × ${num(r.percent)} %</small></td>` : `<td>${money(r.salaryBefore)}<br><small class="muted">${num(r.before)} × ${money(r.priceBefore)}</small></td>
+    <td>${money(r.salaryAfter)}<br><small class="muted">${num(r.after)} × ${money(r.priceAfter)}</small></td>`}
     <td>${others ? `${money(others)}<br><small class="muted">${det}</small>` : '—'}</td>
     <td><input id="px_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="pn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
     <td><input id="rx_${r.userId}" type="number" min="0" step="any" placeholder="0" style="width:95px"><input id="rn_${r.userId}" placeholder="Motif" style="width:95px;margin-top:4px"></td>
@@ -1022,7 +1072,7 @@ ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: 
 ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
 ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
 ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
-ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour') } }, 'Grades et paie enregistrés ✔');
+ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), salePrice: v('pay_sale') } }, 'Grades et paie enregistrés ✔');
 function weekExtras() {
   const extras = {};
   for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
@@ -1140,7 +1190,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
-  if (t.dataset.grade !== undefined) S.edit.grades[+t.dataset.grade][t.dataset.k] = t.dataset.k === "roleId" ? t.value || null : t.value;
+  if (t.dataset.grade !== undefined) S.edit.grades[+t.dataset.grade][t.dataset.k] = t.type === "checkbox" ? t.checked : t.dataset.k === "roleId" ? t.value || null : t.value;
   if (/^(px|rx)_/.test(t.id) && S.edit.week) {
     for (const r of S.edit.week.rows) { const x = el("tot_" + r.userId); if (x) x.textContent = money(wkTotal(r)); }
     el("wktot").textContent = money(S.edit.week.rows.reduce((s, r) => s + wkTotal(r), 0));
