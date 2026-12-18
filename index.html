@@ -366,7 +366,7 @@ const NAV = [
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
   ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
-  ["Publier", [["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
+  ["Publier", [["infos", "📻", "Grille des salaires & radio"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
 let ME = null;
 const navList = () => ME?.role === "admin" ? [...NAV, ["Admin", [["comptes", "👥", "Comptes & journal"]]]] : NAV;
@@ -1031,7 +1031,8 @@ PAGE.paie = () => {
     <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
     <hr>
     <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', rp[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', rp[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', rp[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div><div style="height:14px"></div>
-    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F(`Prix de vente d'une ${esc(uName())} ($)`, I('pay_sale', p.salePrice ?? 0, 'type="number" min="0" step="any"'), 'Sert aux grades payés en % (ex : patron à 100 %)')}</div>
+    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F(`Prix de vente d'une ${esc(uName())} ($)`, I('pay_sale', p.salePrice ?? 0, 'type="number" min="0" step="any"'), 'Sert aux grades payés en % (ex : patron à 100 %)')}</div><div style="height:14px"></div>
+    <div class="grid g3">${F('🏆 Prime palier : à partir de (ventes / semaine)', I('pay_tier_n', p.tier?.threshold ?? 0, 'type="number" min="0" step="1"'), 'Ex : 10 000 — 0 = pas de palier')}${F('Montant de la prime palier ($)', I('pay_tier_a', p.tier?.amount ?? 0, 'type="number" min="0" step="any"'), 'Ex : 100 000')}<div></div></div>
     <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et la paie</button></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
@@ -1089,7 +1090,7 @@ ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: 
 ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
 ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
 ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
-ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), salePrice: v('pay_sale') } }, 'Grades et paie enregistrés ✔');
+ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), salePrice: v('pay_sale'), tier: { threshold: v('pay_tier_n'), amount: v('pay_tier_a') } } }, 'Grades et paie enregistrés ✔');
 function weekExtras() {
   const extras = {};
   for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
@@ -1185,6 +1186,42 @@ ACT.accAdd = () => { const id = v("acc_m"); if (!id) throw new Error("Choisis le
 ACT.accDel = (b) => { const a = S.acc.accounts.find((x) => x.key === b.dataset.key); if (confirm(`Supprimer le compte de ${a.name} ? Il ne pourra plus se connecter au site.`)) return accOp({ op: "remove", key: a.key }); };
 ACT.accUnlink = (b) => { if (confirm("Délier ce compte de son Discord ? Tu pourras choisir un autre membre.")) return accOp({ op: "edit", key: b.dataset.key, discordId: null }); };
 
+/* --- Grille des salaires & radio --- */
+PAGE.infos = () => {
+  const c = C(), x = c.infos || {}, g = x.grille || {}, r = x.radio || {};
+  if (!S.freqs) S.freqs = JSON.parse(JSON.stringify(r.freqs && r.freqs.length ? r.freqs : [{ name: 'Principale', freq: '' }]));
+  const pub = (o) => o?.c && o?.m ? `<span class="pill on">Publiée dans ${esc(chName(o.c))}</span>` : '<span class="pill">Pas encore publiée</span>';
+  const p = c.pay, U = uName(), goal = Number(c.quota.goal) || 0;
+  const shown = payGrades().filter((x) => !(Number(x.percent) > 0) && !x.noRank);
+  return head('📻 Grille des salaires & radio', 'Deux intégrations (messages Discord) qui se mettent à jour toutes seules : la grille se recalcule quand tu changes les grades, les prix ou le quota ; la radio quand tu changes une fréquence.') + `
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>💰 Grille des salaires</h2>${pub(g)}</div>
+    <p class="muted">Contenu repris de <a href="#paie" data-go="paie">Paie & grades</a> (prix avant / après quota, primes, palier) et du quota hebdomadaire (${num(goal)} ${esc(U)}). Les grades payés en % ou « hors classement » (patrons) ne sont pas affichés. Sur Discord : <code>/grille</code>.</p>
+    <div style="max-width:620px;margin:10px 0 18px;background:#2b2d31;border-left:4px solid #3b83f6;border-radius:6px;padding:12px 16px"><div><b>💰 Grille des salaires — ${esc(c.brand.name)}</b><div class="muted" style="margin:6px 0">📦 Quota hebdomadaire : <b>${num(goal)} ${esc(U)}</b> pour tous les grades.</div>
+      <div class="grid g2" style="gap:10px">${shown.map((x) => `<div><b>${esc(x.name.toUpperCase())}</b><br><small>Avant quota : <b>${money(x.priceBefore)}</b> · Après : <b>${money(x.priceAfter)}</b></small></div>`).join('') || '<span class="muted">Aucun grade à afficher.</span>'}</div>
+      ${p.tier?.threshold > 0 && p.tier?.amount > 0 ? `<div style="margin-top:10px">🏆 Plus de <b>${num(p.tier.threshold)}</b> ventes → prime de <b>${money(p.tier.amount)}</b></div>` : ''}</div></div>
+    <div class="grid g2">${F('Texte d\'introduction (optionnel)', `<textarea id="gr_intro" rows="2" maxlength="500">${esc(g.intro || '')}</textarea>`)}${F('Pied de page', I('gr_footer', g.footer ?? 'Bon appétit à tous !', 'maxlength="100"'))}</div><div style="height:12px"></div>
+    <div class="grid g2">${F('Image (lien https, optionnel)', I('gr_img', g.image || '', 'placeholder="https://… (ex : ton affiche) — vide = bannière générée"'))}${F('Salon', chSel('gr_chan', g.c, { none: '— Choisir —' }))}</div>
+    <div class="actions"><button class="btn ghost" data-a="grSave">Enregistrer</button><button class="btn" data-a="grPub">📤 ${g.c ? 'Mettre à jour / déplacer' : 'Publier'}</button></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>📻 Radio de l'entreprise</h2>${pub(r)}</div>
+    <p class="muted">L'intégration est épinglée dans le salon choisi. Quand tu changes une fréquence, elle se met à jour et les employés sont prévenus. Sur Discord : <code>/radio frequence</code>, <code>/radio voir</code> (visible seulement par la personne), <code>/radio publier</code>.</p>
+    <div class="tw"><table><tr><th>Nom</th><th>Fréquence</th><th></th></tr>${S.freqs.map((f, k) => `<tr><td><input data-freq="${k}" data-k="name" value="${esc(f.name)}" maxlength="40" placeholder="Principale, Urgence, Livraisons…"></td><td><input data-freq="${k}" data-k="freq" value="${esc(f.freq)}" maxlength="30" placeholder="145.20"></td><td>${S.freqs.length > 1 ? `<button class="btn ghost sm" data-a="frDel" data-k="${k}">✖</button>` : ''}</td></tr>`).join('')}</table></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="frAdd">+ Ajouter une fréquence</button></div><hr>
+    ${F('Règles radio', `<textarea id="rd_rules" rows="4" maxlength="1000">${esc(r.rules || '')}</textarea>`)}<div style="height:12px"></div>
+    <div class="grid g3">${F('Rôle prévenu au changement', roleSel('rd_ping', r.pingRole, { none: '— Rôle employés —' }))}${F('Image (lien https, optionnel)', I('rd_img', r.image || '', 'placeholder="vide = bannière générée"'))}${F('Salon', chSel('rd_chan', r.c, { none: '— Choisir —' }))}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><div>${SW('rd_notify', true, 'Prévenir les employés si une fréquence change', 'Message avec mention, supprimé après 10 min')}</div>
+    <div class="actions" style="margin:0"><button class="btn ghost" data-a="rdSave">Enregistrer</button><button class="btn" data-a="rdPub">📤 ${r.c ? 'Mettre à jour / déplacer' : 'Publier'}</button></div></div>
+  </div>`;
+};
+const grData = () => ({ grille: { intro: v('gr_intro'), footer: v('gr_footer'), image: v('gr_img') } });
+const rdData = () => ({ radio: { freqs: S.freqs, rules: v('rd_rules'), pingRole: v('rd_ping'), image: v('rd_img'), notify: ck('rd_notify') } });
+ACT.grSave = () => act('info-settings', grData());
+ACT.grPub = async () => { if (!v('gr_chan')) throw new Error('Choisis le salon.'); await act('info-settings', grData(), { reload: false }); return act('info-publish', { kind: 'grille', channel: v('gr_chan') }); };
+ACT.rdSave = async () => { await act('info-settings', rdData()); S.freqs = null; render(); };
+ACT.rdPub = async () => { if (!v('rd_chan')) throw new Error('Choisis le salon.'); await act('info-settings', rdData(), { reload: false }); await act('info-publish', { kind: 'radio', channel: v('rd_chan') }); S.freqs = null; render(); };
+ACT.frAdd = () => { S.freqs.push({ name: '', freq: '' }); render(); };
+ACT.frDel = (b) => { S.freqs.splice(+b.dataset.k, 1); render(); };
+
 /* --- Factures --- */
 const stat = (i, n, l) => `<div class="card stat"><span class="i">${i}</span><div class="n">${n}</div><div class="l">${l}</div></div>`;
 const INV = () => C().invoices || { list: [], counter: 0, channel: null, quota: false };
@@ -1274,6 +1311,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
+  if (t.dataset.freq !== undefined) S.freqs[+t.dataset.freq][t.dataset.k] = t.value;
   if (t.dataset.invl !== undefined) { invLines()[+t.dataset.invl][t.dataset.k] = t.value; invRefresh(); }
   if (t.id === 'inv_disc') invRefresh();
   if (t.dataset.grade !== undefined) S.edit.grades[+t.dataset.grade][t.dataset.k] = t.type === "checkbox" ? t.checked : t.dataset.k === "roleId" ? t.value || null : t.value;
