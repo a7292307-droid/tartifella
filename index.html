@@ -199,6 +199,7 @@ details.lpw[open] summary{margin-bottom:12px}
 .tkemb small{color:var(--mut)}.tkemb img,.tkatt img{max-width:260px;max-height:220px;border-radius:6px;display:block}
 .tkatt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+details.goneBox>summary{cursor:pointer;list-style:none}details.goneBox>summary::-webkit-details-marker{display:none}
 .linkbtn{all:unset;cursor:pointer;color:#93c5fd;font-size:12px}.linkbtn:hover{text-decoration:underline}
 </style>
 </head>
@@ -915,11 +916,14 @@ const gradeIdOf = (uid) => { const g = C().pay.staff?.[uid]?.grade; return payGr
 const DSTATUS = { candidat: ['', '⏳ Candidat'], employe: ['on', '✅ Employé'], refuse: ['off', '✖️ Refusé'], parti: ['off', '🚪 Parti'] };
 PAGE.employes = () => {
   const c = C();
-  const list = Object.entries(c.dossiers.list).sort((a, b) => (a[1].status === 'employe' ? 0 : 1) - (b[1].status === 'employe' ? 0 : 1) || String(a[1].nom || '').localeCompare(String(b[1].nom || ''), 'fr'));
+  const GONE = ['parti', 'refuse'];
+  const all = Object.entries(c.dossiers.list);
+  const list = all.filter(([, d]) => !GONE.includes(d.status)).sort((a, b) => (a[1].status === 'employe' ? 0 : 1) - (b[1].status === 'employe' ? 0 : 1) || String(a[1].nom || '').localeCompare(String(b[1].nom || ''), 'fr'));
+  const gone = all.filter(([, d]) => GONE.includes(d.status)).sort((a, b) => (b[1].leftAt || 0) - (a[1].leftAt || 0) || String(a[1].nom || '').localeCompare(String(b[1].nom || ''), 'fr'));
   const others = S.d.members.filter((m) => !c.dossiers.list[m.id] || !chById(c.dossiers.list[m.id].channelId));
   const s = c.service;
   return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
-  <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Dossiers (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Employés et candidats (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
     ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th>⚠️ Avert.</th><th></th></tr>${list.map(([uid, d]) => {
       const st = DSTATUS[d.status] || ['', d.status];
       const done = doneOf(uid), goal = goalOf(uid);
@@ -933,9 +937,22 @@ PAGE.employes = () => {
       <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
       <td>${warnCell(uid)}</td>
       <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}" title="Modifier les données RP">✏️ Données RP</button> ${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Renvoyer</button>` : ''}</td></tr>`;
-    }).join('')}</table></div>` : '<div class="empty">Aucun dossier pour le moment.</div>'}
+    }).join('')}</table></div>` : '<div class="empty">Aucun employé ni candidat en cours.</div>'}
     <div id="idview"></div>
   </div>
+  <details class="card goneBox"${S.goneOpen ? ' open' : ''}><summary><h2 style="display:inline">🚪 Anciens employés & candidatures refusées (${gone.length})</h2> <small class="muted">— cliquer pour ${S.goneOpen ? 'replier' : 'afficher'}</small></summary>
+    ${gone.length ? `<div class="tw" style="margin-top:14px"><table><tr><th>Nom RP</th><th>Statut</th><th>Départ</th><th>Raison</th><th>Carte d'identité</th><th>⚠️ Avert.</th><th>Salon</th><th></th></tr>${gone.map(([uid, d]) => {
+      const st = DSTATUS[d.status] || ['', d.status];
+      return `<tr><td><div class="who"><img class="av" src="${esc(memAv(uid))}" onerror="this.style.visibility='hidden'"><div><b>${esc(d.nom || '—')}</b><br><small class="muted">${esc(memName(uid))}</small></div></div></td>
+      <td><span class="pill ${st[0]}">${st[1]}</span></td>
+      <td class="muted">${d.leftAt ? new Date(d.leftAt).toLocaleDateString('fr-BE') : '—'}</td>
+      <td style="max-width:260px">${d.leftReason ? esc(d.leftReason) : '<span class="muted">—</span>'}</td>
+      <td>${d.hasId ? `<button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button>` : '<span class="muted">—</span>'}</td>
+      <td>${warnsOf(uid).length ? warnCell(uid) : '<span class="muted">—</span>'}</td>
+      <td>${chById(d.channelId) ? `<span class="pill">${esc(chName(d.channelId))}</span>` : '<span class="muted">supprimé</span>'}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}">✏️ Données RP</button></td></tr>`;
+    }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). Pour réembaucher quelqu'un, recrée son dossier ou accepte sa nouvelle candidature.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
+  </details>
   ${warnCard()}
   <div class="card"><h2>➕ Créer le dossier d'un employé déjà en place</h2><p class="muted">Pour quelqu'un qui travaille déjà chez vous sans être passé par le recrutement. Le rôle Employés lui est donné.</p>
     <div class="grid g3">${F('Membre', memSel('dos_user', others))}${F('Prénom Nom RP', I('dos_nom', '', 'maxlength="60" placeholder="Marco Fontana"'))}${F('Âge / téléphone RP', I('dos_infos', '', 'maxlength="80" placeholder="27 ans — 555-0123"'))}</div>
@@ -978,7 +995,7 @@ function warnCell(uid) {
 }
 function warnCard() {
   const w = WR();
-  const all = Object.entries(w.list || {}).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+  const all = Object.entries(w.list || {}).filter(([uid, l]) => l.length && !['parti', 'refuse'].includes(C().dossiers.list[uid]?.status)).sort((a, b) => b[1].length - a[1].length);
   return `<div class="card"><h2>⚠️ Avertissements</h2><p class="muted">3 niveaux : chaque avertissement donne le rôle du niveau (Avert 1 → 2 → 3). Au 3e, une alerte est postée pour envisager un licenciement. Tu peux aussi donner le rôle directement sur Discord ou faire <code>/avertissement donner</code> : le site se met à jour.</p>
     ${all.length ? `<div class="tw"><table><tr><th>Employé</th><th>Niveau</th><th>Raisons</th><th></th></tr>${all.map(([uid, l]) => `<tr><td><b>${esc(C().dossiers.list[uid]?.nom || memName(uid))}</b></td><td><span class="pill ${l.length >= 3 ? 'off' : ''}">⚠️ ${l.length}/3</span></td><td>${l.map((x, k) => `<div><small class="muted">${k + 1}. ${new Date(x.at).toLocaleDateString('fr-BE')} · ${esc(whoW(x))}</small><br>${esc(x.reason)}</div>`).join('')}</td><td><button class="btn ghost sm" data-a="warnView" data-u="${uid}">Gérer</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun employé averti.</div>'}
     <hr><div class="grid g3">${F('Donner un avertissement à', memSel('w_user', S.d.members.filter((m) => C().dossiers.list[m.id]?.status === 'employe' || m.employee)))}${F('Raison *', I('w_reason', '', 'maxlength="300" placeholder="Retard, comportement, quota…"'))}<div style="align-self:end"><button class="btn" data-a="warnAdd">⚠️ Avertir</button></div></div>
@@ -1173,6 +1190,7 @@ ACT.reload = async () => { if (S.d && S.d.botOnline !== undefined) { try { await
 ACT.logout = async () => { try { await api("POST", "/api/logout"); } catch {} TOKEN = null; try { localStorage.removeItem("tf_token"); } catch {} showLogin(); };
 
 /* ---------------- événements ---------------- */
+document.addEventListener("toggle", (e) => { if (e.target.classList?.contains("goneBox")) S.goneOpen = e.target.open; }, true);
 document.addEventListener("click", async (e) => {
   const g = e.target.closest("[data-go]");
   if (g) { e.preventDefault(); return go(g.dataset.go); }
