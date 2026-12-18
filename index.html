@@ -366,7 +366,7 @@ const NAV = [
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
   ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
-  ["Publier", [["infos", "📻", "Grille des salaires & radio"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
+  ["Publier", [["infos", "📜", "Grille, radio & règlement"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
 let ME = null;
 const navList = () => ME?.role === "admin" ? [...NAV, ["Admin", [["comptes", "👥", "Comptes & journal"]]]] : NAV;
@@ -1201,7 +1201,9 @@ PAGE.infos = () => {
   const pub = (o) => o?.c && o?.m ? `<span class="pill on">Publiée dans ${esc(chName(o.c))}</span>` : '<span class="pill">Pas encore publiée</span>';
   const p = c.pay, U = uName(), goal = Number(c.quota.goal) || 0;
   const shown = payGrades().filter((x) => !(Number(x.percent) > 0) && !x.noRank);
-  return head('📻 Grille des salaires & radio', 'Deux intégrations (messages Discord) qui se mettent à jour toutes seules : la grille se recalcule quand tu changes les grades, les prix ou le quota ; la radio quand tu changes une fréquence.') + `
+  const rg = x.reglement || { title: 'Règlement intérieur', sections: [] };
+  if (!S.regl) S.regl = JSON.parse(JSON.stringify(rg.sections && rg.sections.length ? rg.sections : [{ title: '', text: '' }]));
+  return head('📜 Grille, radio & règlement', 'Trois intégrations (messages Discord) qui se mettent à jour toutes seules : la grille se recalcule quand tu changes les grades, les prix ou le quota ; la radio quand tu changes une fréquence.') + `
   <div class="card"><div class="row" style="justify-content:space-between"><h2>💰 Grille des salaires</h2>${pub(g)}</div>
     <p class="muted">Contenu repris de <a href="#paie" data-go="paie">Paie & grades</a> (prix avant / après quota, primes, palier) et du quota hebdomadaire (${num(goal)} ${esc(U)}). Les grades payés en % ou « hors classement » (patrons) ne sont pas affichés. Sur Discord : <code>/grille</code>.</p>
     <div style="max-width:620px;margin:10px 0 18px;background:#2b2d31;border-left:4px solid #3b83f6;border-radius:6px;padding:12px 16px"><div><b>💰 Grille des salaires — ${esc(c.brand.name)}</b><div class="muted" style="margin:6px 0">📦 Quota hebdomadaire : <b>${num(goal)} ${esc(U)}</b> pour tous les grades.</div>
@@ -1219,6 +1221,17 @@ PAGE.infos = () => {
     <div class="grid g3">${F('Rôle prévenu au changement', roleSel('rd_ping', r.pingRole, { none: '— Rôle employés —' }))}${F('Image (lien https, optionnel)', I('rd_img', r.image || '', 'placeholder="vide = bannière générée"'))}${F('Salon', chSel('rd_chan', r.c, { none: '— Choisir —' }))}</div>
     <div class="row" style="justify-content:space-between;margin-top:14px"><div>${SW('rd_notify', true, 'Prévenir les employés si une fréquence change', 'Message avec mention, supprimé après 10 min')}</div>
     <div class="actions" style="margin:0"><button class="btn ghost" data-a="rdSave">Enregistrer</button><button class="btn" data-a="rdPub">📤 ${r.c ? 'Mettre à jour / déplacer' : 'Publier'}</button></div></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>📜 Règlement</h2>${pub(rg)}</div>
+    <p class="muted">Écris le règlement par parties (titre + texte). Le message est épinglé et se met à jour tout seul quand tu enregistres. Mise en forme Discord possible : <code>**gras**</code>, <code>• puce</code>, retours à la ligne. Sur Discord : <code>/reglement</code>.</p>
+    <div class="grid g2">${F('Titre', I('rg_title', S.rgDraft?.title ?? (rg.title || 'Règlement intérieur'), 'maxlength="100"'))}${F('Signature (pied de page)', I('rg_footer', S.rgDraft?.footer ?? (rg.footer || ''), 'maxlength="100" placeholder="La direction"'))}</div><div style="height:12px"></div>
+    ${F('Introduction', `<textarea id="rg_intro" rows="3" maxlength="2000">${esc(S.rgDraft?.intro ?? (rg.intro || ''))}</textarea>`)}
+    <h3 style="margin:18px 0 8px">Parties (${S.regl.length})</h3>
+    ${S.regl.map((sec, k) => `<div class="card" style="padding:14px;margin-bottom:10px;background:#ffffff06"><div class="row" style="gap:8px"><input data-regl="${k}" data-k="title" value="${esc(sec.title)}" maxlength="200" placeholder="Titre de la partie (ex : 🤝 Comportement)" style="flex:1"><button class="btn ghost sm" data-a="rgMove" data-k="${k}" data-d="-1" ${k ? '' : 'disabled'}>▲</button><button class="btn ghost sm" data-a="rgMove" data-k="${k}" data-d="1" ${k < S.regl.length - 1 ? '' : 'disabled'}>▼</button><button class="btn ghost sm" data-a="rgDel" data-k="${k}">🗑️</button></div>
+      <textarea data-regl="${k}" data-k="text" rows="${Math.min(12, Math.max(3, String(sec.text || '').split('\n').length + 1))}" maxlength="4000" placeholder="• Règle 1\n• Règle 2" style="margin-top:8px;width:100%">${esc(sec.text || '')}</textarea></div>`).join('')}
+    <button class="btn ghost sm" data-a="rgAdd">+ Ajouter une partie</button><hr>
+    <div class="grid g3">${F('Bouton « J\'accepte » : rôle donné', roleSel('rg_role', rg.acceptRole, { none: '— Pas de bouton —', assignable: true }), 'Ex : rôle Citoyen ou Employé')}${F('Image (lien https, optionnel)', I('rg_img', rg.image || '', 'placeholder="vide = bannière générée"'))}${F('Salon', chSel('rg_chan', rg.c, { none: '— Choisir —' }))}</div>
+    <div class="actions"><button class="btn ghost" data-a="rgSave">Enregistrer</button><button class="btn" data-a="rgPub">📤 ${rg.c ? 'Mettre à jour / déplacer' : 'Publier'}</button></div>
   </div>`;
 };
 const grData = () => ({ grille: { intro: v('gr_intro'), footer: v('gr_footer'), image: v('gr_img') } });
@@ -1227,6 +1240,13 @@ ACT.grSave = () => act('info-settings', grData());
 ACT.grPub = async () => { if (!v('gr_chan')) throw new Error('Choisis le salon.'); await act('info-settings', grData(), { reload: false }); return act('info-publish', { kind: 'grille', channel: v('gr_chan') }); };
 ACT.rdSave = async () => { await act('info-settings', rdData()); S.freqs = null; render(); };
 ACT.rdPub = async () => { if (!v('rd_chan')) throw new Error('Choisis le salon.'); await act('info-settings', rdData(), { reload: false }); await act('info-publish', { kind: 'radio', channel: v('rd_chan') }); S.freqs = null; render(); };
+const rgData = () => ({ reglement: { title: v('rg_title'), intro: v('rg_intro'), footer: v('rg_footer'), image: v('rg_img'), acceptRole: v('rg_role'), sections: S.regl } });
+const rgKeep = () => { S.rgDraft = { title: v('rg_title'), intro: v('rg_intro'), footer: v('rg_footer') }; };
+ACT.rgSave = async () => { await act('info-settings', rgData()); S.regl = null; S.rgDraft = null; render(); };
+ACT.rgPub = async () => { if (!v('rg_chan')) throw new Error('Choisis le salon.'); await act('info-settings', rgData(), { reload: false }); await act('info-publish', { kind: 'reglement', channel: v('rg_chan') }); S.regl = null; S.rgDraft = null; render(); };
+ACT.rgAdd = () => { rgKeep(); S.regl.push({ title: '', text: '' }); render(); };
+ACT.rgDel = (b) => { rgKeep(); if (S.regl[+b.dataset.k].text && !confirm('Supprimer cette partie ?')) return; S.regl.splice(+b.dataset.k, 1); render(); };
+ACT.rgMove = (b) => { rgKeep(); const k = +b.dataset.k, j = k + +b.dataset.d; [S.regl[k], S.regl[j]] = [S.regl[j], S.regl[k]]; render(); };
 ACT.frAdd = () => { S.freqs.push({ name: '', freq: '' }); render(); };
 ACT.frDel = (b) => { S.freqs.splice(+b.dataset.k, 1); render(); };
 
@@ -1319,6 +1339,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
+  if (t.dataset.regl !== undefined) S.regl[+t.dataset.regl][t.dataset.k] = t.value;
   if (t.dataset.freq !== undefined) S.freqs[+t.dataset.freq][t.dataset.k] = t.value;
   if (t.dataset.invl !== undefined) { invLines()[+t.dataset.invl][t.dataset.k] = t.value; invRefresh(); }
   if (t.id === 'inv_disc') invRefresh();
