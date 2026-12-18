@@ -950,8 +950,8 @@ PAGE.employes = () => {
       <td>${d.hasId ? `<button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button>` : '<span class="muted">—</span>'}</td>
       <td>${warnsOf(uid).length ? warnCell(uid) : '<span class="muted">—</span>'}</td>
       <td>${chById(d.channelId) ? `<span class="pill">${esc(chName(d.channelId))}</span>` : '<span class="muted">supprimé</span>'}</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}">✏️ Données RP</button></td></tr>`;
-    }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). Pour réembaucher quelqu'un, recrée son dossier ou accepte sa nouvelle candidature.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="dosRehire" data-u="${uid}">🔄 Réembaucher</button> <button class="btn ghost sm" data-a="dosEdit" data-u="${uid}">✏️ Données RP</button></td></tr>`;
+    }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). « 🔄 Réembaucher » lui rend son dossier (même salon, même historique), ses accès et ses rôles. Sur Discord : <code>/reembaucher</code>.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
   </details>
   ${warnCard()}
   <div class="card"><h2>➕ Créer le dossier d'un employé déjà en place</h2><p class="muted">Pour quelqu'un qui travaille déjà chez vous sans être passé par le recrutement. Le rôle Employés lui est donné.</p>
@@ -983,6 +983,14 @@ ACT.dosPhoto = async (b) => {
   el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>🪪 Carte d'identité — ${esc(C().dossiers.list[b.dataset.u]?.nom || memName(b.dataset.u))}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div><img class="preview-img" style="max-height:520px" src="${j.image}" alt="Carte d'identité">`;
   el('idview').scrollIntoView({ behavior: 'smooth' });
 };
+ACT.dosRehire = (b) => {
+  const uid = b.dataset.u, d = C().dossiers.list[uid];
+  el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>🔄 Réembaucher ${esc(d?.nom || memName(uid))}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div>
+    <p class="muted">Son dossier redevient actif (salon renommé, accès rendu), il récupère le rôle employés et le rôle de son grade.</p>
+    <div class="grid g3">${F('Grade', `<select id="rh_grade">${payGrades().map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>`)}<div style="align-self:end">${SW('rh_warns', true, 'Effacer ses anciens avertissements', 'Repart de zéro')}</div><div style="align-self:end;text-align:right"><button class="btn" data-a="dosRehireGo" data-u="${uid}">🔄 Réembaucher</button></div></div>`;
+  el('idview').scrollIntoView({ behavior: 'smooth' });
+};
+ACT.dosRehireGo = (b) => act('dossier-rehire', { userId: b.dataset.u, grade: v('rh_grade'), resetWarns: ck('rh_warns') });
 ACT.closeId = () => { el('idview').innerHTML = ''; };
 /* avertissements */
 const WR = () => C().warns || { roles: [null, null, null], list: {}, autoQuota: true, channel: null };
