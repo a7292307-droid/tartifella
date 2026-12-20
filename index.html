@@ -955,6 +955,9 @@ PAGE.employes = () => {
     }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). « 🔄 Réembaucher » lui rend son dossier (même salon, même historique), ses accès et ses rôles. Sur Discord : <code>/reembaucher</code>.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
   </details>
   ${warnCard()}
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>📈 Propositions de montée en grade</h2><button class="btn ghost sm" data-a="propLoad">🔄 Recalculer</button></div>
+    <p class="muted">Calculées sur la semaine en cours d'après les critères de chaque grade (page <a href="#paie" data-go="paie">Paie & grades</a> : % du quota ou nombre de semaines au quota). Valide-les une par une : rôles, dossier et site sont mis à jour tout de suite.</p>
+    <div id="propbox"><div class="loading" style="min-height:80px">Calcul…</div></div></div>
   <div class="card"><h2>➕ Créer le dossier d'un employé déjà en place</h2><p class="muted">Pour quelqu'un qui travaille déjà chez vous sans être passé par le recrutement. Le rôle Employés lui est donné.</p>
     <div class="grid g3">${F('Membre', memSel('dos_user', others))}${F('Prénom Nom RP', I('dos_nom', '', 'maxlength="60" placeholder="Marco Fontana"'))}${F('Âge / téléphone RP', I('dos_infos', '', 'maxlength="80" placeholder="27 ans — 555-0123"'))}</div>
     <div class="actions"><button class="btn" data-a="dosCreate">📁 Créer le dossier</button></div>
@@ -993,6 +996,34 @@ ACT.dosRehire = (b) => {
 };
 ACT.dosRehireGo = (b) => act('dossier-rehire', { userId: b.dataset.u, grade: v('rh_grade'), resetWarns: ck('rh_warns') });
 ACT.closeId = () => { el('idview').innerHTML = ''; };
+/* propositions de promotion (une par une) */
+const propKey = () => 'tf_propskip_' + S.gid + '_' + (C().quota.weekStart || 0);
+const propSkipped = () => { try { return JSON.parse(localStorage.getItem(propKey()) || '[]'); } catch { return []; } };
+function drawProps() {
+  const box = el('propbox'); if (!box) return;
+  const w = S.propWeek;
+  if (!w) return;
+  const skip = new Set(propSkipped());
+  const list = w.proposals.filter((x) => !skip.has(x.userId + ':' + x.to));
+  const gs = payGrades();
+  const noCrit = gs.slice(0, -1).filter((g, i) => !(Number(gs[i + 1].percent) > 0 || gs[i + 1].noRank) && !(Number(g.promoteAtPct) > 0) && !(Number(g.promoteStreak) > 0));
+  box.innerHTML = (list.length ? `<div class="tw"><table><tr><th>Employé</th><th>Grade actuel</th><th></th><th>Grade proposé</th><th>Pourquoi</th><th>${esc(C().quota.name || 'Quota')}</th><th></th></tr>${list.map((x) => `<tr>
+      <td><div class="who"><img class="av" src="${esc(memAv(x.userId))}" onerror="this.style.visibility='hidden'"><div><b>${esc(x.name)}</b></div></div></td>
+      <td><span class="pill">${esc(x.fromName)}</span></td><td>➜</td><td><span class="pill on">${esc(x.toName)}</span></td>
+      <td>${esc(x.reason)}</td><td>${unit(x.done)}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="propOk" data-u="${x.userId}" data-to="${esc(x.to)}" data-r="${esc(x.reason)}">✅ Promouvoir</button> <button class="btn ghost sm" data-a="propNo" data-u="${x.userId}" data-to="${esc(x.to)}" title="Masquer cette proposition pour cette semaine">✖ Ignorer</button></td></tr>`).join('')}</table></div>`
+    : `<div class="empty">Aucune proposition pour le moment.${skip.size ? ` <button class="linkbtn" data-a="propReset">Revoir les ${skip.size} ignorée(s)</button>` : ''}</div>`)
+    + (noCrit.length ? `<div class="note warn" style="margin-top:12px">⚠ Aucun critère de promotion pour : ${noCrit.map((g) => `<b>${esc(g.name)}</b>`).join(', ')}. Règle-les dans <a href="#paie" data-go="paie">Paie & grades</a>.</div>` : '');
+}
+ACT.propLoad = async () => { const j = await act('pay-preview', {}, { reload: false }); S.propWeek = j.week; drawProps(); };
+ACT.propOk = async (b) => {
+  const x = S.propWeek.proposals.find((p) => p.userId === b.dataset.u);
+  if (!confirm(`Promouvoir ${x?.name || 'cet employé'} : ${x?.fromName} → ${x?.toName} ?`)) return;
+  await act('dossier-grade', { userId: b.dataset.u, grade: b.dataset.to, motif: 'Proposition validée — ' + b.dataset.r });
+};
+ACT.propNo = (b) => { const l = propSkipped(); l.push(b.dataset.u + ':' + b.dataset.to); try { localStorage.setItem(propKey(), JSON.stringify(l)); } catch {} drawProps(); };
+ACT.propReset = () => { try { localStorage.removeItem(propKey()); } catch {} drawProps(); };
+AFTER.employes = () => { if (S.propWeek) drawProps(); ACT.propLoad().catch((e) => { const b = el('propbox'); if (b) b.innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
 /* avertissements */
 const WR = () => C().warns || { roles: [null, null, null], list: {}, autoQuota: true, channel: null };
 const warnsOf = (uid) => WR().list?.[uid] || [];
