@@ -384,8 +384,9 @@ function renderSide() {
 function go(p) { S.page = p; S.edit = {}; S.multi = {}; if (p === "comptes") S.acc = null; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
 function render() {
   S.live = null;
+  const pe = S.d.pushError && S.d.botOnline !== false ? `<div class="note warn" style="margin-bottom:18px">⚠ <b>Le bot n'arrive pas à envoyer ses données au site</b> (${ago(S.d.pushError.at)}) : ${esc(S.d.pushError.message)}<br><small>Fiches de paie, quotas… peuvent ne pas apparaître ici. Envoie ce message au support technique.</small></div>` : "";
   const off = S.d.botOnline === false ? `<div class="note warn" style="margin-bottom:18px">🔴 <b>Le bot semble éteint</b> (dernier signe ${S.d.seenAt ? ago(new Date(S.d.seenAt).getTime()) : "inconnu"}). Tu peux consulter les données, mais les changements et publications ne passeront qu'une fois le bot rallumé.</div>` : "";
-  $("#main").innerHTML = off + PAGE[S.page]();
+  $("#main").innerHTML = off + pe + PAGE[S.page]();
   for (const id in S.multi) drawMulti(id);
   AFTER[S.page]?.();
   S.live?.();
@@ -1009,12 +1010,13 @@ function warnCard() {
     <hr><div class="grid g3">${F('Donner un avertissement à', memSel('w_user', S.d.members.filter((m) => C().dossiers.list[m.id]?.status === 'employe' || m.employee)))}${F('Raison *', I('w_reason', '', 'maxlength="300" placeholder="Retard, comportement, quota…"'))}<div style="align-self:end"><button class="btn" data-a="warnAdd">⚠️ Avertir</button></div></div>
     <hr><h2 style="font-size:15px">Réglages</h2>
     <div class="grid g3">${[0, 1, 2].map((k) => F(`Rôle Avert ${k + 1}`, roleSel('w_r' + k, w.roles?.[k] || null, { none: `— rôle nommé « Avert ${k + 1} » —`, assignable: true }))).join('')}</div><div style="height:12px"></div>
+    <div class="grid g3">${F('📢 Salon des sanctions', chSel('w_sanc', w.sanctionChannel, { none: '— Aucun —' }), 'Chaque avertissement y est annoncé avec un ping de la personne')}</div><div style="height:12px"></div>
     <div class="grid g3">${F('Salon de l\'alerte (3 avertissements)', chSel('w_chan', w.channel, { none: '— Salon du bilan / journal —' }))}<div style="align-self:end">${SW('w_auto', w.autoQuota !== false, 'Avertissement automatique si le quota n\'est pas atteint', 'À la fin de semaine (une fois par semaine). Les grades « pas de quota » et les objectifs à 0 ne sont pas concernés.')}</div><div></div></div>
     <div class="actions"><button class="btn" data-a="warnSave">Enregistrer les réglages</button></div>
   </div>`;
 }
 ACT.warnAdd = () => { if (!v('w_user') || !v('w_reason').trim()) throw new Error('Choisis l\'employé et indique la raison.'); return act('warn-add', { userId: v('w_user'), reason: v('w_reason') }); };
-ACT.warnSave = () => act('warn-settings', { roles: [v('w_r0'), v('w_r1'), v('w_r2')], channel: v('w_chan'), autoQuota: ck('w_auto') });
+ACT.warnSave = () => act('warn-settings', { roles: [v('w_r0'), v('w_r1'), v('w_r2')], channel: v('w_chan'), sanctionChannel: v('w_sanc'), autoQuota: ck('w_auto') });
 ACT.warnView = (b) => {
   const uid = b.dataset.u, l = warnsOf(uid);
   el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>⚠️ Avertissements — ${esc(C().dossiers.list[uid]?.nom || memName(uid))} (${l.length}/3)</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div>
@@ -1060,6 +1062,7 @@ function drawGrades() {
     ${F('% du prix de vente', `<input data-grade="${i}" data-k="percent" type="number" min="0" max="1000" step="any" value="${esc(g.percent || 0)}" title="0 = payé au prix par ${esc(uName())} ci-contre">`, Number(g.percent) > 0 ? `<span class="ok">${num(g.percent)} % de ${money(salePriceV())} / ${esc(uName())}</span>` : '0 = prix fixe')}
     ${F('Rôle Discord', roleSel('gr' + i, g.roleId, { none: '— Aucun —', assignable: true, a: `data-grade="${i}" data-k="roleId"` }))}
     <div class="f" style="align-self:center;gap:6px"><label><input type="checkbox" data-grade="${i}" data-k="noQuota"${g.noQuota ? ' checked' : ''}> Pas de quota</label><small class="muted" style="margin-top:-4px">pas d'avertissement auto</small><label><input type="checkbox" data-grade="${i}" data-k="noRank"${g.noRank ? ' checked' : ''}> Hors classement</label></div>
+    ${i < gs.length - 1 && !(Number(gs[i + 1].percent) > 0 || gs[i + 1].noRank) && !(Number(g.promoteAtPct) > 0) && !(Number(g.promoteStreak) > 0) ? '<div class="note warn" style="grid-column:1/-1;margin:0">⚠ Aucune promotion ne sera proposée depuis ce grade : mets un % ou un nombre de semaines ci-dessous.</div>' : ''}
     ${i < gs.length - 1 ? F('Promo si ≥ % du quota', `<input data-grade="${i}" data-k="promoteAtPct" type="number" min="0" step="1" value="${esc(g.promoteAtPct || 0)}">`) + F('…ou quota atteint N semaines', `<input data-grade="${i}" data-k="promoteStreak" type="number" min="0" step="1" value="${esc(g.promoteStreak || 0)}">`) : '<div class="muted" style="grid-column:span 2;align-self:center">Grade le plus haut</div>'}
     <div class="tools"><button class="icon" title="Monter" data-a="moveGrade" data-i="${i}" data-d="-1">▲</button><button class="icon" title="Descendre" data-a="moveGrade" data-i="${i}" data-d="1">▼</button><button class="icon del" title="Supprimer" data-a="delGrade" data-i="${i}">🗑️</button></div>
   </div>`).join('');
@@ -1095,7 +1098,7 @@ function drawWeek() {
 }
 AFTER.paie = () => { drawGrades(); ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
 ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: false }); S.edit.week = j.week; drawWeek(); };
-ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 0, promoteStreak: 0 }); drawGrades(); };
+ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 200, promoteStreak: 3 }); drawGrades(); };
 ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
 ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
 ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), salePrice: v('pay_sale'), tier: { threshold: v('pay_tier_n'), amount: v('pay_tier_a') } } }, 'Grades et paie enregistrés ✔');
