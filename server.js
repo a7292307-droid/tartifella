@@ -90,6 +90,26 @@ async function roleOf(discordId) {
   const a = (await readStore()).accounts.find((x) => x.discordId === discordId);
   return a ? a.role : null;
 }
+// ---------- Droits par page ----------
+const PAGES = ["support", "identite", "salons", "accueil", "tickets", "carte", "employes", "paie", "quotas", "recrutement", "factures", "blanchiment", "infos", "annonces", "ouverture", "rolemenu"];
+async function pagesOf(discordId) {
+  if (!discordId || ADMIN_IDS.includes(discordId)) return null; // null = tout
+  const a = (await readStore()).accounts.find((x) => x.discordId === discordId);
+  if (!a || a.role === "admin" || !Array.isArray(a.pages)) return null;
+  return a.pages.filter((p) => PAGES.includes(p));
+}
+const ACTION_PAGES = [
+  [/^ticket-(reply|messages|close)$/, ["support", "tickets"]], [/^ticket-/, ["tickets"]],
+  [/^(dossier-|warn-|recover$|emp-)/, ["employes"]], [/^pay-preview$/, ["paie", "employes"]], [/^(pay-|payslip-)/, ["paie"]],
+  [/^quota-/, ["quotas"]], [/^recruit-/, ["recrutement"]], [/^invoice-/, ["factures"]], [/^laundry-/, ["blanchiment"]],
+  [/^info-/, ["infos"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
+  [/^rolemenu$/, ["rolemenu"]], [/^menu-/, ["carte"]], [/^welcome-/, ["accueil"]], [/^refresh$/, null]
+];
+const KEY_PAGES = { brand: "identite", welcome: "accueil", goodbye: "accueil", laundry: "blanchiment", menu: "carte", pay: "paie", quota: "quotas", tickets: "tickets", recruitment: "recrutement" };
+function canDo(pages, needed) {
+  if (!pages || !needed) return true;
+  return needed.some((p) => pages.includes(p));
+}
 const makeToken = (u) => { const p = Buffer.from(JSON.stringify({ ...u, exp: Date.now() + 12 * 3600e3 })).toString("base64url"); return `${p}.${hmac(p)}`; };
 function readToken(t) {
   const [p, sig] = String(t || "").split(".");
@@ -179,11 +199,12 @@ app.use("/api", wrap(async (req, res, next) => {
     if (!role) throw fail("Ton compte a été retiré du site.", 401);
     u.role = role;
   }
+  u.pages = u.role === "admin" ? null : await pagesOf(u.uid);
   req.user = u;
   next();
 }));
 app.post("/api/logout", (_req, res) => res.json({ ok: true }));
-app.get("/api/me", (req, res) => res.json({ name: req.user.name, role: req.user.role, avatar: req.user.avatar, uid: req.user.uid }));
+app.get("/api/me", (req, res) => res.json({ name: req.user.name, role: req.user.role, avatar: req.user.avatar, uid: req.user.uid, pages: req.user.pages || null }));
 
 // ---------- Gestion des comptes (admin) ----------
 const adminOnly = (req) => { if (req.user.role !== "admin") throw fail("Réservé à l'admin.", 403); };
@@ -219,6 +240,7 @@ app.post("/api/accounts", wrap(async (req, res) => {
         if (discordId && v.accounts.some((x) => x !== a && x.discordId === discordId)) throw fail("Ce membre a déjà un compte.");
         a.discordId = discordId || null;
       }
+      if (req.body.pages !== undefined) a.pages = Array.isArray(req.body.pages) ? req.body.pages.filter((p) => PAGES.includes(p)) : null;
       if (role !== undefined) {
         if (!okRole(role)) throw fail("Rôle inconnu.");
         if (a.discordId && a.discordId === req.user.uid && role !== "admin") throw fail("Tu ne peux pas retirer tes propres droits d'admin.");
@@ -250,6 +272,7 @@ app.get("/api/guild/:id", wrap(async (req, res) => {
 
 app.put("/api/guild/:id", wrap(async (req, res) => {
   if (!/^\d{15,22}$/.test(req.params.id)) throw fail("Serveur invalide.");
+  for (const k of Object.keys(req.body || {})) if (!canDo(req.user.pages, [KEY_PAGES[k] || "salons"])) throw fail("Tu n'as pas accès à cette page.", 403);
   const r = await askBot(req.params.id, "update", req.body || {});
   journal(req.user, "Réglages modifiés : " + Object.keys(req.body || {}).join(", "));
   res.json({ ok: true, warnings: r.warnings || [] });
@@ -260,6 +283,8 @@ app.post("/api/guild/:id/action", wrap(async (req, res) => {
   if (!/^\d{15,22}$/.test(req.params.id)) throw fail("Serveur invalide.");
   const { type, ...payload } = req.body || {};
   if (!/^[a-z-]{3,30}$/.test(String(type)) || type === "update") throw fail("Action inconnue.");
+  const need = ACTION_PAGES.find(([re]) => re.test(type));
+  if (!canDo(req.user.pages, need ? need[1] : PAGES)) throw fail("Tu n'as pas accès à cette page.", 403);
   const r = await askBot(req.params.id, type, { ...payload, by: req.user.name });
   if (!/^(refresh|ticket-messages|pay-preview|payslip-preview)$/.test(type)) journal(req.user, LABEL[type] || "Action : " + type);
   res.json({ ok: true, ...r });
