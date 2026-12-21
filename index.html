@@ -125,63 +125,56 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .selmock{background:#1e1f22;border-radius:4px;padding:10px 12px;color:#949ba4;margin:8px 0 0 50px;font-size:14px;max-width:520px;display:flex;justify-content:space-between}
 .react{margin:6px 0 0 50px;display:flex;gap:6px}.react span{background:#2b2d31;border:1px solid #3f4147;border-radius:8px;padding:2px 8px;font-size:13px}
 /* login futuriste */
-.login{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:hidden;background:#02040d;z-index:10}
-#stars{position:absolute;inset:0;width:100%;height:100%}
-.aurora{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;animation:float 18s ease-in-out infinite alternate}
-.a1{width:55vw;height:55vw;left:-15vw;top:-20vw;background:radial-gradient(circle,#1d4ed8,transparent 65%)}
-.a2{width:45vw;height:45vw;right:-12vw;top:10vh;background:radial-gradient(circle,#06b6d4,transparent 65%);animation-duration:23s}
-.a3{width:40vw;height:40vw;left:30vw;bottom:-25vw;background:radial-gradient(circle,#7c3aed,transparent 65%);animation-duration:27s}
-@keyframes float{to{transform:translate(6vw,4vh) scale(1.15)}}
-.floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:55%;background-image:linear-gradient(rgba(96,165,250,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.35) 1px,transparent 1px);background-size:60px 60px;transform:perspective(500px) rotateX(62deg);transform-origin:top;animation:grid 3s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 35%,#000)}
-@keyframes grid{to{background-position:0 60px,0 0}}
-.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
-.scan:after{content:"";position:absolute;left:0;right:0;height:120px;background:linear-gradient(180deg,transparent,rgba(96,165,250,.12),transparent);animation:sweep 6s linear infinite}
-@keyframes sweep{from{top:-120px}to{top:100%}}
-.hud{position:absolute;font:600 11px/1.6 Consolas,"Cascadia Mono",monospace;letter-spacing:.18em;color:#60a5fa99;text-transform:uppercase}
-.hud.tl{top:22px;left:26px}.hud.tr{top:22px;right:26px}.hud.bl{bottom:22px;left:26px}.hud.br{bottom:22px;right:26px}
-.blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;margin-right:6px;animation:bl 1.2s infinite}
-@keyframes bl{50%{opacity:.2}}
-.lbox{position:relative;width:min(430px,100%);padding:2px;border-radius:24px;isolation:isolate}
-.lring{position:absolute;inset:0;border-radius:24px;padding:2px;background:conic-gradient(from var(--a),#22d3ee,#3b82f6,#7c3aed,#22d3ee);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite;filter:drop-shadow(0 0 12px #3b82f6aa)}
-@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
-@keyframes spin{to{--a:360deg}}
-.lcard{position:relative;border-radius:22px;padding:40px 34px 30px;background:linear-gradient(160deg,rgba(15,26,60,.78),rgba(4,8,24,.82));backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff14;text-align:center}
-.hex{width:84px;height:94px;margin:0 auto 18px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#22d3ee,#2563eb 55%,#7c3aed);animation:pulse 3s ease-in-out infinite;position:relative}
-.hex span{font-size:40px;filter:drop-shadow(0 4px 10px #0008)}
-@keyframes pulse{50%{filter:drop-shadow(0 0 22px #3b82f6) brightness(1.15)}}
-.ltitle{position:relative;font:900 34px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;background:linear-gradient(90deg,#e0f2fe,#93c5fd,#e0f2fe);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #3b82f655}
-.ltitle:before,.ltitle:after{content:attr(data-text);position:absolute;inset:0;color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text}
-.ltitle:before{animation:glitch 4s infinite;color:#22d3ee55}.ltitle:after{animation:glitch 4s .15s infinite reverse;color:#7c3aed55}
-@keyframes glitch{0%,92%,100%{transform:none;opacity:0}93%{transform:translate(3px,-1px);opacity:1}95%{transform:translate(-3px,1px);opacity:1}97%{transform:translate(1px,2px);opacity:1}}
-.lsub{margin:12px 0 28px;font:600 12px Consolas,monospace;letter-spacing:.22em;color:#7dd3fc;min-height:16px;text-transform:uppercase}
-.caret{display:inline-block;width:8px;height:14px;background:#22d3ee;vertical-align:-2px;margin-left:4px;animation:bl 1s steps(1) infinite}
-.login form{display:flex;flex-direction:column;gap:14px;text-align:left}
-.lfield{position:relative;display:flex;flex-direction:column;gap:8px}
-.lfield span{font:700 11px Consolas,monospace;letter-spacing:.25em;color:#93c5fd}
-.lfield input{background:rgba(2,6,23,.6);border:1px solid #1e3a8a;border-radius:12px;padding:14px 16px;font:600 16px Consolas,monospace;letter-spacing:.2em;color:#e0f2fe;caret-color:#22d3ee}
-.lfield input:focus{border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee22,0 0 24px #22d3ee33}
-.lfield b{position:absolute;left:12px;right:12px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);transform:scaleX(0);transition:.35s}
-.lfield input:focus+b{transform:scaleX(1)}
-.lbtn{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:15px;border-radius:12px;font:800 13px "Segoe UI",sans-serif;letter-spacing:.22em;color:#fff;background:linear-gradient(90deg,#2563eb,#7c3aed);box-shadow:0 10px 30px #2563eb55,inset 0 1px 0 #ffffff33;transition:.2s}
-.lbtn:hover{transform:translateY(-1px);box-shadow:0 14px 40px #7c3aed66}
-.lbtn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:shine 2.8s infinite}
-@keyframes shine{to{left:130%}}
-.lbtn.busy span:after{content:" ···"}
-#lerr{color:#fda4af;min-height:18px;font:600 13px Consolas,monospace;letter-spacing:.05em}
-.lhint{color:#64748b;font-size:12px;text-align:center}.lhint code{color:#93c5fd}
-.ldisc{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;background:linear-gradient(90deg,#5865f2,#7c3aed)!important;box-shadow:0 10px 30px #5865f255,inset 0 1px 0 #ffffff33!important}
+.login{position:fixed;inset:0;overflow:hidden;background:#030816;z-index:10;display:block;font-family:"Segoe UI",system-ui,sans-serif}
+#scene{position:absolute;inset:0;transform-origin:50% 72%;transition:transform 1.1s cubic-bezier(.6,0,.3,1),filter 1.1s}
+#scene.enter{transform:scale(5.5);filter:brightness(1.6) saturate(1.3)}
+#stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glowdoor{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 62%,#ffd28a 0,#ff9f43 18%,transparent 60%);opacity:0;transition:opacity .9s .35s}
+#glowdoor.on{opacity:1}
+.hud{position:absolute;font:600 12px "Segoe UI",sans-serif;letter-spacing:.08em;color:#cbd5e1cc;text-shadow:0 1px 6px #000;z-index:2}
+.hud.tl{top:18px;left:22px}.hud.tl span{font-size:26px;font-weight:800;color:#fff}.hud.tl small{color:#93c5fd}
+.hud.br{bottom:16px;right:22px;font-size:11px;opacity:.6}
+.sign{position:absolute;left:50%;top:0;width:min(400px,92vw);transform-origin:50% 0;z-index:3;touch-action:none;cursor:grab;user-select:none}
+.sign.drag{cursor:grabbing}
+.rope{position:absolute;top:0;width:3px;height:var(--rope,9vh);background:repeating-linear-gradient(170deg,#a1764a 0 5px,#6b4423 5px 9px);border-radius:2px;box-shadow:1px 0 2px #0008}
+.rope.l{left:18%}.rope.r{right:18%}
+.lcard{position:relative;margin-top:var(--rope,9vh);border-radius:16px;padding:34px 28px 22px;text-align:center;cursor:auto;
+  background:
+   repeating-linear-gradient(0deg,#0000 0 46px,#00000055 46px 48px),
+   repeating-linear-gradient(91deg,#ffffff06 0 2px,#0000 2px 9px),
+   linear-gradient(180deg,#8a5a32,#6e4322 55%,#5a361b);
+  box-shadow:0 30px 70px #000c,inset 0 2px 0 #ffffff2a,inset 0 -6px 14px #0006,0 0 0 3px #3d2412;color:#fff4e0}
+.nail{position:absolute;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e5e7eb,#6b7280 60%,#374151);box-shadow:0 2px 3px #000a}
+.nail.l{left:calc(18% - 4px)}.nail.r{right:calc(18% - 4px)}
+.snowcap{position:absolute;left:-6px;right:-6px;top:-10px;height:20px;border-radius:14px 14px 12px 12px;background:linear-gradient(#fff,#e2e8f0);box-shadow:0 3px 6px #0005}
+.snowcap:after{content:"";position:absolute;left:14%;top:14px;width:22px;height:14px;border-radius:0 0 12px 12px;background:#e2e8f0}
+.ltitle{font:900 40px/1 Georgia,"Times New Roman",serif;letter-spacing:.14em;margin-right:-.14em;color:#3a1f0b;text-shadow:0 1px 0 #c08a5a,0 -1px 0 #1d0f05;margin-top:6px}
+.lsub{margin:8px 0 6px;font:italic 600 15px Georgia,serif;color:#ffe3b3;opacity:.9}
+.lknock{margin:0 0 20px;font:600 12px "Segoe UI",sans-serif;letter-spacing:.06em;color:#fcd9a5aa}
+.lbtn{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:14px;border-radius:12px;font:800 14px "Segoe UI",sans-serif;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#f59e0b,#d97706);box-shadow:0 6px 0 #92400e,0 12px 24px #0008;transition:transform .12s,box-shadow .12s}
+.lbtn:hover{filter:brightness(1.08)}.lbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #92400e,0 6px 14px #0008}
+.lbtn.busy{opacity:.7;pointer-events:none}
+.ldisc{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;background:linear-gradient(180deg,#6d78ff,#5865f2)!important;box-shadow:0 6px 0 #3640b8,0 12px 24px #0008!important}
+.ldisc:active{box-shadow:0 2px 0 #3640b8,0 6px 14px #0008!important}
 .ldisc svg{width:24px;height:24px;flex:none}
-.lsep{display:flex;align-items:center;gap:10px;color:#475569;font:600 11px Consolas,monospace;letter-spacing:.2em;margin:4px 0}.lsep:before,.lsep:after{content:"";flex:1;height:1px;background:#1e293b}
-details.lpw summary{cursor:pointer;color:#64748b;font:600 12px Consolas,monospace;letter-spacing:.12em;text-align:center;list-style:none}details.lpw summary::-webkit-details-marker{display:none}
+.lfield{display:flex;flex-direction:column;gap:6px;text-align:left}
+.lfield span{font:700 11px "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fcd9a5}
+.lfield input{background:#2b1709;border:2px solid #3d2412;border-radius:10px;padding:12px 14px;font:700 16px Consolas,monospace;letter-spacing:.2em;color:#ffe3b3;box-shadow:inset 0 2px 6px #0009}
+.lfield input:focus{outline:none;border-color:#f59e0b;box-shadow:inset 0 2px 6px #0009,0 0 0 3px #f59e0b33}
+.login form{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+details.lpw summary{cursor:pointer;color:#fcd9a5cc;font:600 12px "Segoe UI",sans-serif;text-align:center;list-style:none}details.lpw summary::-webkit-details-marker{display:none}
+#lerr{min-height:0;color:#fecaca;font:700 12px "Segoe UI",sans-serif;background:#7f1d1d99;border-radius:8px;padding:0 10px;transition:.2s}
+#lerr:not(:empty){padding:8px 10px}
+.lhint{display:block;margin-top:16px;color:#fcd9a580!important;font-size:11px!important}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
 details.lpw[open] summary{margin-bottom:12px}
 .who{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}
 .who img,.who .av{width:34px;height:34px;border-radius:50%;flex:none;background:#1e293b;display:grid;place-items:center}
 .who b{display:block;font-size:13px}.who small{font-size:11px;color:var(--mut)}
 .rtag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#1e3a8a;color:#bfdbfe}.rtag.admin{background:#7c2d12;color:#fed7aa}
 .av32{width:32px;height:32px;border-radius:50%;vertical-align:middle;background:#1e293b}
-.lcard.shake{animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-@media(max-width:600px){.hud{display:none}.ltitle{font-size:26px}}
+@media(max-width:600px){.hud.br{display:none}.ltitle{font-size:30px}.lcard{padding:30px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.login *,.login *:before,.login *:after{animation:none!important}}
 #toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
 .toast{background:#0f1a38;border:1px solid var(--line);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px #0009;max-width:400px;animation:tin .2s}
@@ -205,32 +198,30 @@ details.goneBox>summary{cursor:pointer;list-style:none}details.goneBox>summary::
 </head>
 <body>
 <div id="login" class="login hidden">
-  <canvas id="stars"></canvas>
-  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
-  <div class="floor"></div>
-  <div class="scan"></div>
-  <div class="hud tl">SYS://TARTIFELLA<br><span id="hudclock">--:--:--</span></div>
-  <div class="hud tr"><span class="blink"></span> LIAISON BOT · SUPABASE</div>
-  <div class="hud bl">SECURE NODE 04 · AES-256</div>
-  <div class="hud br">v2.0 · LOS SANTOS</div>
-  <div class="lbox">
-    <div class="lring"></div>
+  <div id="scene"><canvas id="stars"></canvas></div>
+  <div id="glowdoor"></div>
+  <div class="hud tl"><span id="hudclock">--:--</span><br><small id="hudtemp">−6 °C · Mont Chiliad</small></div>
+  <div class="hud br">Tartifella · Le chalet de la direction</div>
+  <div class="sign" id="sign">
+    <div class="rope l"></div><div class="rope r"></div>
     <div class="lcard">
-      <div class="hex"><span>🧀</span></div>
-      <div class="ltitle" data-text="TARTIFELLA">TARTIFELLA</div>
-      <div class="lsub"><span id="typed"></span><i class="caret"></i></div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <a class="lbtn ldisc" id="discBtn" href="/auth/discord"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span>SE CONNECTER AVEC DISCORD</span></a>
+      <div class="nail l"></div><div class="nail r"></div>
+      <div class="snowcap"></div>
+      <div class="ltitle">TARTIFELLA</div>
+      <div class="lsub">Le chalet de la direction</div>
+      <div class="lknock" id="knockTxt">Frappe à la porte du chalet pour entrer</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <a class="lbtn ldisc" id="discBtn" href="/auth/discord"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span>Frapper avec Discord</span></a>
         <div id="lerr"></div>
         <details class="lpw" id="pwBox">
-          <summary>▸ CODE D'ACCÈS ADMIN (SECOURS)</summary>
-          <form id="loginForm" autocomplete="on" style="display:flex;flex-direction:column;gap:14px">
-            <label class="lfield"><span>CODE D'ACCÈS</span><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••••"><b></b></label>
-            <button class="lbtn" type="submit"><span>INITIALISER LA CONNEXION</span></button>
+          <summary>🗝️ La clé sous le paillasson (code admin)</summary>
+          <form id="loginForm" autocomplete="on">
+            <label class="lfield"><span>Code d'accès</span><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+            <button class="lbtn" type="submit"><span>Ouvrir la porte</span></button>
           </form>
         </details>
-        <small class="lhint">Accès réservé aux patrons de Tartifella.</small>
       </div>
+      <small class="lhint">Réservé aux patrons · fais glisser la pancarte 😉</small>
     </div>
   </div>
 </div>
@@ -364,12 +355,13 @@ const varsBar = (target) => `<div class="vars muted" style="font-size:12px">Vari
 const NAV = [
   ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
-  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["service", "🕒", "Service & heures"], ["recrutement", "💼", "Recrutement"]]],
+  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["infos", "📜", "Grille, radio & règlement"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
 let ME = null;
-const navList = () => ME?.role === "admin" ? [...NAV, ["Admin", [["comptes", "👥", "Comptes & journal"]]]] : NAV;
+const canSee = (id) => id === "dashboard" || id === "comptes" ? (id !== "comptes" || ME?.role === "admin") : !Array.isArray(ME?.pages) || ME.pages.includes(id);
+const navList = () => (ME?.role === "admin" ? [...NAV, ["Admin", [["comptes", "👥", "Comptes & journal"]]]] : NAV).map(([sec, it]) => [sec, it.filter(([id]) => canSee(id))]).filter(([, it]) => it.length);
 function renderNav() {
   $("#nav").innerHTML = navList().map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : "") + items.map(([k, ic, l]) => `<button data-go="${k}" class="${S.page === k ? "on" : ""}"><span>${ic}</span>${l}</button>`).join("")).join("");
 }
@@ -381,7 +373,7 @@ function renderSide() {
   $("#sideLogo").innerHTML = lu ? `<img src="${esc(lu)}" alt="">` : esc(b.emoji || "🧀");
   document.title = `Gestion — ${b.name}`;
 }
-function go(p) { S.page = p; S.edit = {}; S.multi = {}; if (p === "comptes") S.acc = null; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
+function go(p) { if (!canSee(p)) { toast("Tu n'as pas accès à cette page.", "err"); return; } S.page = p; S.edit = {}; S.multi = {}; if (p === "comptes") S.acc = null; renderNav(); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", "#" + p); } catch {} }
 function render() {
   S.live = null;
   const pe = S.d.pushError && S.d.botOnline !== false ? `<div class="note warn" style="margin-bottom:18px">⚠ <b>Le bot n'arrive pas à envoyer ses données au site</b> (${ago(S.d.pushError.at)}) : ${esc(S.d.pushError.message)}<br><small>Fiches de paie, quotas… peuvent ne pas apparaître ici. Envoie ce message au support technique.</small></div>` : "";
@@ -434,12 +426,12 @@ PAGE.dashboard = () => {
     [c.tickets.categories.length, "Types de ticket", "tickets"], [c.menu.items.length, "Produits sur la carte", "carte"],
   ];
   const done = checks.filter((x) => x[0]).length;
-  const mods = [["welcome.enabled", "Message de bienvenue"], ["welcome.card", "Carte image de bienvenue"], ["welcome.dm", "MP de bienvenue"], ["goodbye.enabled", "Message de départ"], ["company.recruitmentOpen", "Candidatures ouvertes"], ["company.serviceLog", "Journal de service"]];
+  const mods = [["welcome.enabled", "Message de bienvenue"], ["welcome.card", "Carte image de bienvenue"], ["welcome.dm", "MP de bienvenue"], ["goodbye.enabled", "Message de départ"], ["company.recruitmentOpen", "Candidatures ouvertes"]];
   const getp = (p) => p.split(".").reduce((o, k) => o?.[k], c);
   return head(`${esc(c.brand.emoji || "🧀")} ${esc(c.brand.name)}`, `Vue d'ensemble du bot sur <b>${esc(S.d.guild.name)}</b> · ${num(S.d.guild.memberCount)} membres`) + `
   <div class="grid g4" style="margin-bottom:18px">
     <div class="card stat" data-go="support" style="cursor:pointer"><span class="i">🎫</span><div class="n">${open.length}</div><div class="l">ticket(s) ouvert(s) · répondre →</div></div>
-    <div class="card stat"><span class="i">🟢</span><div class="n">${active.length}</div><div class="l">employé(s) en service</div></div>
+    <div class="card stat" data-go="employes" style="cursor:pointer"><span class="i">👨‍🍳</span><div class="n">${Object.values(c.dossiers?.list || {}).filter((d) => d.status === 'employe').length}</div><div class="l">employé(s) · dossiers →</div></div>
     <div class="card stat"><span class="i">📈</span><div class="n">${reached}/${ppl.length}</div><div class="l">objectifs de quota atteints</div></div>
     <div class="card stat"><span class="i">🍽️</span><div class="n">${c.menu.items.length}</div><div class="l">produit(s) sur la carte</div></div>
   </div>
@@ -451,9 +443,6 @@ PAGE.dashboard = () => {
     <div>
       <div class="card"><h2>⚙️ Modules</h2><p class="muted">Activés ou désactivés immédiatement.</p>
         <div class="grid" style="gap:12px">${mods.map(([p, l]) => SW("mod_" + p.replace(".", "_"), p === "company.serviceLog" ? getp(p) !== false : !!getp(p), l, "", `data-mod="${p}"`)).join("")}</div>
-      </div>
-      <div class="card"><h2>🟢 En service maintenant</h2>
-        ${active.length ? `<table>${active.map(([id, t]) => `<tr><td><div class="who"><img class="av" src="${esc(memAv(id))}" onerror="this.style.visibility='hidden'">${esc(memName(id))}</div></td><td class="muted">depuis ${fmtH(Date.now() - t)}</td></tr>`).join("")}</table>` : '<div class="empty">Personne n\'est en service.</div>'}
       </div>
     </div>
   </div>`;
@@ -507,10 +496,10 @@ PAGE.salons = () => {
       ${F("📜 Logs", chSel("s_logs", c.logs.channel, { kinds: ["text"] }), "Messages supprimés, sanctions, tickets… Vide = logs désactivés")}
     </div>
   </div>
-  <div class="card"><h2>👥 Rôles de l'entreprise</h2><p class="muted">Ils servent aux pings, à la pointeuse et aux candidatures.</p>
+  <div class="card"><h2>👥 Rôles de l'entreprise</h2><p class="muted">Ils servent aux pings et aux candidatures.</p>
     <div class="grid g3">
       ${F("🧀 Clients", roleSel("r_client", c.company.clientRole), "Pingé aux ouvertures / événements")}
-      ${F("👨‍🍳 Employés", roleSel("r_emp", c.company.employeeRole), "Donné à l'embauche, accès à la pointeuse")}
+      ${F("👨‍🍳 Employés", roleSel("r_emp", c.company.employeeRole), "Donné à l'embauche")}
       ${F("💼 Recruteurs", roleSel("r_rec", c.company.recruiterRole), "Pingé à chaque candidature")}
     </div><hr>
     <div class="grid g2">
@@ -519,13 +508,12 @@ PAGE.salons = () => {
     </div><hr>
     <div class="grid g2">
       ${SW("t_recruit", c.company.recruitmentOpen, "Candidatures ouvertes")}
-      ${SW("t_slog", c.company.serviceLog !== false, "Journal de service", "Copie des prises / fins de service dans le salon staff")}
     </div>
     <div class="actions"><button class="btn" data-a="saveSalons">Enregistrer</button></div>
   </div>`;
 };
 ACT.saveSalons = () => save({
-  company: { statusChannel: v("s_status"), applicationsChannel: v("s_apps"), serviceChannel: v("s_service"), clientRole: v("r_client"), employeeRole: v("r_emp"), recruiterRole: v("r_rec"), recruitmentOpen: ck("t_recruit"), serviceLog: ck("t_slog") },
+  company: { statusChannel: v("s_status"), applicationsChannel: v("s_apps"), serviceChannel: v("s_service"), clientRole: v("r_client"), employeeRole: v("r_emp"), recruiterRole: v("r_rec"), recruitmentOpen: ck("t_recruit") },
   logs: { channel: v("s_logs") }, quota: { managerRoles: M("m_managers") }, autoroles: M("m_auto"),
 });
 
@@ -925,7 +913,7 @@ PAGE.employes = () => {
   const s = c.service;
   return head('🪪 Employés & dossiers', 'Un salon privé par candidat / employé : carte d\'identité, fiches de paie et quota épinglé. Le dossier est créé automatiquement quand quelqu\'un postule.') + `
   <div class="card"><div class="row" style="justify-content:space-between"><h2>📁 Employés et candidats (${list.length})</h2><button class="btn ghost sm" data-a="recover" title="Reconstruit les dossiers, fiches de paie, tickets et dépôts manquants à partir des salons Discord">🔄 Récupérer depuis Discord</button></div>
-    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>Heures</th><th>⚠️ Avert.</th><th></th></tr>${list.map(([uid, d]) => {
+    ${list.length ? `<div class="tw"><table><tr><th>Nom RP</th><th>Statut</th><th>Grade</th><th>Salon</th><th>Carte d'identité</th><th>${esc(c.quota.name)}</th><th>⚠️ Avert.</th><th></th></tr>${list.map(([uid, d]) => {
       const st = DSTATUS[d.status] || ['', d.status];
       const done = doneOf(uid), goal = goalOf(uid);
       const ms = (s.totals[uid] || 0) + (s.active[uid] ? Date.now() - s.active[uid] : 0);
@@ -935,7 +923,6 @@ PAGE.employes = () => {
       <td>${chById(d.channelId) ? `<span class="pill">${esc(chName(d.channelId))}</span>` : '<span class="muted">supprimé</span>'}</td>
       <td>${d.idPending && !d.hasId ? `<span class="pill">📸 À valider</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn sm" data-a="dosId" data-u="${uid}" data-ok="1">✅ Valider</button><button class="btn ghost sm" data-a="dosId" data-u="${uid}" data-ok="0">✖️</button></div>` : d.hasId ? `<span class="pill on">✅ Vérifiée</span><div class="row" style="gap:4px;margin-top:6px"><button class="btn ghost sm" data-a="dosPhoto" data-u="${uid}">👁️ Voir</button><button class="btn ghost sm" data-a="dosReask" data-u="${uid}">🔄 Redemander</button></div>` : '<span class="pill off">⚠️ Manquante</span>'}</td>
       <td style="min-width:130px">${d.status === 'employe' ? `<div class="bar ${done >= goal ? 'full' : ''}"><span style="width:${goal ? Math.min(100, (done / goal) * 100) : 100}%"></span></div><small>${unit(done)} / ${unit(goal)}</small>` : '<span class="muted">—</span>'}</td>
-      <td>${d.status === 'employe' ? fmtH(ms) : '—'}</td>
       <td>${warnCell(uid)}</td>
       <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-a="dosEdit" data-u="${uid}" title="Modifier les données RP">✏️ Données RP</button> ${d.status === 'employe' ? `<button class="btn ghost sm" data-a="dosDepart" data-u="${uid}">🚪 Renvoyer</button>` : ''}</td></tr>`;
     }).join('')}</table></div>` : '<div class="empty">Aucun employé ni candidat en cours.</div>'}
@@ -1072,7 +1059,7 @@ PAGE.paie = () => {
     <div class="actions"><button class="btn ghost" data-a="addGrade">+ Ajouter un grade</button></div>
     <hr>
     <div class="grid g4">${F('🥇 Prime du 1er', I('rp0', rp[0] ?? 0, 'type="number" min="0" step="any"'))}${F('🥈 Prime du 2e', I('rp1', rp[1] ?? 0, 'type="number" min="0" step="any"'))}${F('🥉 Prime du 3e', I('rp2', rp[2] ?? 0, 'type="number" min="0" step="any"'))}${F('Salon du bilan', chSel('p_bilan', p.bilanChannel, { none: '— Journal de service —' }), 'Promotions + récap de la paie')}</div><div style="height:14px"></div>
-    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F('Salaire par heure de service ($)', I('pay_hour', p.hourly ?? 0, 'type="number" min="0" step="any"'), '0 = pas payé à l\'heure')}${F(`Prix de vente d'une ${esc(uName())} ($)`, I('pay_sale', p.salePrice ?? 0, 'type="number" min="0" step="any"'), 'Sert aux grades payés en % (ex : patron à 100 %)')}</div><div style="height:14px"></div>
+    <div class="grid g3">${F('Prime si objectif atteint ($)', I('pay_bonus', p.bonus ?? 0, 'type="number" min="0" step="any"'), '0 = pas de prime')}${F(`Prix de vente d'une ${esc(uName())} ($)`, I('pay_sale', p.salePrice ?? 0, 'type="number" min="0" step="any"'), 'Sert aux grades payés en % (ex : patron à 100 %)')}</div><div style="height:14px"></div>
     <div class="grid g3">${F('🏆 Prime palier : à partir de (ventes / semaine)', I('pay_tier_n', p.tier?.threshold ?? 0, 'type="number" min="0" step="1"'), 'Ex : 10 000 — 0 = pas de palier')}${F('Montant de la prime palier ($)', I('pay_tier_a', p.tier?.amount ?? 0, 'type="number" min="0" step="any"'), 'Ex : 100 000')}<div></div></div>
     <div class="actions"><button class="btn" data-a="savePay">Enregistrer les grades et la paie</button></div>
   </div>
@@ -1127,12 +1114,12 @@ function drawWeek() {
     <div class="actions"><span class="muted">Les fiches (en image) arrivent dans les dossiers avec un bouton « Marquer comme payée ».</span>
       <button class="btn ghost" data-a="paySend" data-r="0">📄 Envoyer sans remettre à zéro</button><button class="btn" data-a="paySend" data-r="1">🔄 Envoyer les fiches + nouvelle semaine</button></div>`;
 }
-AFTER.paie = () => { drawGrades(); ACT.payPreview().catch((e) => { el('week').innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
-ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: false }); S.edit.week = j.week; drawWeek(); };
+AFTER.paie = () => { drawGrades(); ACT.payPreview().catch((e) => { const x = el('week'); if (x) x.innerHTML = `<div class="note warn">${esc(e.message)}</div>`; }); };
+ACT.payPreview = async () => { const j = await act('pay-preview', {}, { reload: false }); S.edit.week = j.week; if (el('week')) drawWeek(); };
 ACT.addGrade = () => { S.edit.grades.push({ id: '', name: 'Nouveau grade', priceBefore: 0, priceAfter: 0, roleId: null, promoteAtPct: 200, promoteStreak: 3 }); drawGrades(); };
 ACT.delGrade = (b) => { if (S.edit.grades.length <= 1) return toast('Il faut au moins un grade.', 'err'); S.edit.grades.splice(+b.dataset.i, 1); drawGrades(); };
 ACT.moveGrade = (b) => { const i = +b.dataset.i, j = i + +b.dataset.d, a = S.edit.grades; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; drawGrades(); };
-ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: v('pay_hour'), salePrice: v('pay_sale'), tier: { threshold: v('pay_tier_n'), amount: v('pay_tier_a') } } }, 'Grades et paie enregistrés ✔');
+ACT.savePay = () => save({ pay: { grades: S.edit.grades, rankPrimes: [v('rp0'), v('rp1'), v('rp2')], bilanChannel: v('p_bilan'), bonus: v('pay_bonus'), hourly: 0, salePrice: v('pay_sale'), tier: { threshold: v('pay_tier_n'), amount: v('pay_tier_a') } } }, 'Grades et paie enregistrés ✔');
 function weekExtras() {
   const extras = {};
   for (const r of S.edit.week?.rows || []) extras[r.userId] = { prime: v('px_' + r.userId), primeNote: v('pn_' + r.userId), retenue: v('rx_' + r.userId), retenueNote: v('rn_' + r.userId) };
@@ -1202,6 +1189,7 @@ PAGE.comptes = () => {
     <td><input data-accname="${a.key}" value="${esc(a.name)}" maxlength="40" style="width:160px">${me ? ' <small class="muted">(toi)</small>' : ""}</td>
     <td>${a.discordId ? `${m ? esc(m.name) + ` <small class="muted">@${esc(m.username)}</small>` : `<code>${a.discordId}</code>`}` : `<select data-acclink="${a.key}" style="max-width:240px">${opts(null)}</select><div><small style="color:#fbbf24">⚠ À relier à son Discord pour qu'il puisse se connecter</small></div>`}</td>
     <td><select data-accrole="${a.key}"${me ? " disabled" : ""}><option value="patron"${a.role === "patron" ? " selected" : ""}>Patron</option><option value="admin"${a.role === "admin" ? " selected" : ""}>Admin</option></select></td>
+    <td>${a.role === "admin" ? '<span class="muted">Tout (admin)</span>' : `<button class="btn ghost sm" data-a="accPages" data-key="${a.key}">${Array.isArray(a.pages) ? `📄 ${a.pages.length} page(s)` : "📄 Toutes les pages"}</button>`}</td>
     <td class="muted">${a.lastLogin ? ago(a.lastLogin) : "jamais"}</td>
     <td style="white-space:nowrap">${a.discordId ? `<button class="btn ghost sm" data-a="accUnlink" data-key="${a.key}" title="Changer le membre Discord relié">↺ Délier</button> ` : ""}${me ? "" : `<button class="btn bad sm" data-a="accDel" data-key="${a.key}">Supprimer</button>`}</td></tr>`;
   };
@@ -1209,7 +1197,7 @@ PAGE.comptes = () => {
   ${A.discordReady ? "" : '<div class="note warn" style="margin-bottom:18px">⚠ La connexion Discord n\'est pas encore réglée sur l\'hébergeur : ajoute <code>DISCORD_CLIENT_ID</code> et <code>DISCORD_CLIENT_SECRET</code> (voir le README).</div>'}
   <div class="card"><h2>Comptes</h2>
     <p class="muted">Un <b>patron</b> a accès à tout le site sauf cette page. Un <b>admin</b> peut en plus gérer les comptes et voir le journal.${A.envAdmins.length ? ` Admin fixé par l'hébergeur (<code>ADMIN_DISCORD_ID</code>) : ${A.envAdmins.map((id) => esc(mem(id)?.name || id)).join(", ")}.` : ""}</p>
-    <div class="tw"><table><tr><th></th><th>Nom</th><th>Compte Discord</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr>${A.accounts.map(row).join("")}</table></div>
+    <div class="tw"><table><tr><th></th><th>Nom</th><th>Compte Discord</th><th>Rôle</th><th>Ce qu'il voit</th><th>Dernière connexion</th><th></th></tr>${A.accounts.map(row).join("")}</table></div><div id="accpages"></div>
   </div>
   <div class="card"><h2>➕ Ajouter un compte</h2>
     <div class="g3"><label class="f">Membre Discord<select id="acc_m">${opts(null)}</select></label>
@@ -1225,6 +1213,20 @@ AFTER.comptes = () => { if (!S.acc) loadAcc().then(render).catch((e) => toast(e.
 async function loadAcc() { S.acc = await api("GET", "/api/accounts"); }
 async function accOp(body) { const j = await api("POST", "/api/accounts", body); toast(j.message); await loadAcc(); render(); }
 ACT.accAdd = () => { const id = v("acc_m"); if (!id) throw new Error("Choisis le membre Discord."); const m = S.d.members.find((x) => x.id === id); return accOp({ op: "add", discordId: id, name: v("acc_n") || m?.name, role: v("acc_r") }); };
+ACT.accPages = (b) => {
+  const a = S.acc.accounts.find((x) => x.key === b.dataset.key);
+  const sel = new Set(Array.isArray(a.pages) ? a.pages : NAV.flatMap(([, it]) => it.map(([id]) => id)));
+  el('accpages').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>📄 Ce que ${esc(a.name)} peut voir</h2><button class="btn ghost sm" data-a="accPagesClose">Fermer</button></div>
+    <p class="muted">Coche les pages auxquelles il a accès. Les autres disparaissent de son menu, et le site refuse ses modifications sur ces pages. Le tableau de bord reste visible pour tout le monde.</p>
+    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost sm" data-a="accPgAll" data-v="1">Tout cocher</button><button class="btn ghost sm" data-a="accPgAll" data-v="0">Tout décocher</button></div>
+    <div class="grid g3">${NAV.filter(([, it]) => it.some(([id]) => id !== 'dashboard')).map(([sec, it]) => `<div class="card" style="padding:14px;background:#ffffff06"><b>${esc(sec || 'Général')}</b>${it.filter(([id]) => id !== 'dashboard').map(([id, ic, l]) => `<label style="display:flex;gap:10px;align-items:center;justify-content:flex-start;margin-top:10px;cursor:pointer;text-align:left"><input type="checkbox" class="pgck" value="${id}"${sel.has(id) ? ' checked' : ''} style="width:18px;height:18px;flex:none;margin:0"> <span>${ic} ${esc(l)}</span></label>`).join('')}</div>`).join('')}</div>
+    <div class="actions"><button class="btn ghost" data-a="accPgFull" data-key="${a.key}">Rendre l'accès complet</button><button class="btn" data-a="accPgSave" data-key="${a.key}">Enregistrer</button></div>`;
+  el('accpages').scrollIntoView({ behavior: 'smooth' });
+};
+ACT.accPagesClose = () => { el('accpages').innerHTML = ''; };
+ACT.accPgAll = (b) => document.querySelectorAll('.pgck').forEach((x) => { x.checked = b.dataset.v === '1'; });
+ACT.accPgSave = (b) => accOp({ op: 'edit', key: b.dataset.key, pages: [...document.querySelectorAll('.pgck:checked')].map((x) => x.value) });
+ACT.accPgFull = (b) => accOp({ op: 'edit', key: b.dataset.key, pages: null });
 ACT.accDel = (b) => { const a = S.acc.accounts.find((x) => x.key === b.dataset.key); if (confirm(`Supprimer le compte de ${a.name} ? Il ne pourra plus se connecter au site.`)) return accOp({ op: "remove", key: a.key }); };
 ACT.accUnlink = (b) => { if (confirm("Délier ce compte de son Discord ? Tu pourras choisir un autre membre.")) return accOp({ op: "edit", key: b.dataset.key, discordId: null }); };
 
@@ -1415,35 +1417,138 @@ function showLogin() {
   }).catch(() => {});
 }
 let fxOn = false;
+/* ---- Page de connexion : le chalet de minuit (scène dessinée en direct) ---- */
 function fx() {
   if (fxOn) return; fxOn = true;
   const cv = $("#stars"), ctx = cv.getContext("2d");
-  let W, H, stars = [];
-  const size = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; stars = Array.from({ length: 220 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.8 + 0.2, t: Math.random() * 6 })); };
-  size(); addEventListener("resize", size);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  (function loop(ts) {
+  let W, H, DPR, layers = [], stars = [], snow = [], smoke = [], mx = 0.5, my = 0.5, tmx = 0.5, tmy = 0.5, lamp = { x: -999, y: -999 };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // relief de montagne (bruit lisse)
+  const ridge = (seed, n, amp, base) => { const pts = []; let v = 0, d = 0; for (let i = 0; i <= n; i++) { d += (Math.sin(seed * 9.1 + i * 1.7) * 0.6 + Math.sin(seed * 3.3 + i * 0.37) * 0.9 + (Math.random() - 0.5) * 0.8) * 0.18; d *= 0.86; v += d; pts.push(base - Math.abs(Math.sin(i / n * Math.PI * (1.2 + seed * 0.3) + seed)) * amp - v * amp * 0.12); } return pts; };
+  function buildLayers() {
+    layers = [
+      { c1: "#1b2a55", c2: "#0e1838", snow: 0.55, pts: ridge(1, 60, H * 0.28, H * 0.62), par: 0.012 },
+      { c1: "#132046", c2: "#0a1230", snow: 0.4, pts: ridge(2, 50, H * 0.2, H * 0.72), par: 0.025 },
+      { c1: "#0b1533", c2: "#060b1e", snow: 0.25, pts: ridge(3, 40, H * 0.12, H * 0.84), par: 0.045 },
+    ];
+    for (const L of layers) {
+      const o = document.createElement("canvas"); o.width = W * 1.1; o.height = H; const c = o.getContext("2d");
+      const step = o.width / (L.pts.length - 1);
+      c.beginPath(); c.moveTo(0, H); L.pts.forEach((y, i) => c.lineTo(i * step, y)); c.lineTo(o.width, H); c.closePath();
+      const g = c.createLinearGradient(0, Math.min(...L.pts), 0, H); g.addColorStop(0, L.c1); g.addColorStop(1, L.c2); c.fillStyle = g; c.fill();
+      // neige sur les sommets
+      c.save(); c.clip(); c.beginPath(); L.pts.forEach((y, i) => c.lineTo(i * step, y)); for (let i = L.pts.length - 1; i >= 0; i--) c.lineTo(i * step, L.pts[i] + H * 0.05 * L.snow + Math.sin(i * 2.1) * H * 0.012); c.closePath();
+      c.fillStyle = `rgba(226,236,255,${0.55 * L.snow + 0.2})`; c.fill(); c.restore();
+      // sapins sur la couche du devant
+      if (L === layers[2]) for (let i = 0; i < 70; i++) { const x = Math.random() * o.width, k = Math.floor(x / step), y = L.pts[Math.min(k, L.pts.length - 1)] + rnd(10, H * 0.2), h = rnd(18, 46) * DPR; c.fillStyle = "#040915"; c.beginPath(); c.moveTo(x, y - h); c.lineTo(x - h * 0.32, y); c.lineTo(x + h * 0.32, y); c.fill(); }
+      L.img = o;
+    }
+  }
+  // le chalet (dessiné une fois)
+  let chalet;
+  function buildChalet() {
+    const s = Math.min(W, H) / 900 * 1.15, w = 260 * s, h = 210 * s;
+    const o = document.createElement("canvas"); o.width = w * 1.4; o.height = h * 1.5; const c = o.getContext("2d"); const ox = w * 0.2, oy = h * 0.35;
+    c.fillStyle = "#2a1a0e"; c.fillRect(ox + w * 0.68, oy - h * 0.28, w * 0.1, h * 0.4); // cheminée
+    c.fillStyle = "#e8eefc"; c.fillRect(ox + w * 0.66, oy - h * 0.31, w * 0.14, h * 0.05);
+    const wood = c.createLinearGradient(0, oy, 0, oy + h); wood.addColorStop(0, "#5b3a1e"); wood.addColorStop(1, "#3a230f");
+    c.fillStyle = wood; c.fillRect(ox + w * 0.1, oy + h * 0.25, w * 0.8, h * 0.75);
+    c.strokeStyle = "#00000055"; c.lineWidth = 2 * s; for (let y = oy + h * 0.3; y < oy + h; y += 12 * s) { c.beginPath(); c.moveTo(ox + w * 0.1, y); c.lineTo(ox + w * 0.9, y); c.stroke(); }
+    c.fillStyle = "#24150a"; c.beginPath(); c.moveTo(ox - w * 0.05, oy + h * 0.32); c.lineTo(ox + w * 0.5, oy - h * 0.18); c.lineTo(ox + w * 1.05, oy + h * 0.32); c.closePath(); c.fill();
+    c.fillStyle = "#f1f5ff"; c.beginPath(); c.moveTo(ox - w * 0.08, oy + h * 0.33); c.lineTo(ox + w * 0.5, oy - h * 0.22); c.lineTo(ox + w * 1.08, oy + h * 0.33); c.lineTo(ox + w * 1.0, oy + h * 0.36); c.lineTo(ox + w * 0.5, oy - h * 0.12); c.lineTo(ox, oy + h * 0.36); c.closePath(); c.fill();
+    chalet = { img: o, s, w, h, ox, oy, win: [[0.2, 0.45, 0.17, 0.18], [0.63, 0.45, 0.17, 0.18], [0.44, 0.05, 0.12, 0.13]], door: [0.42, 0.62, 0.16, 0.38], chim: [0.73, -0.3] };
+  }
+  function size() {
+    DPR = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * DPR; H = cv.height = innerHeight * DPR;
+    stars = Array.from({ length: 260 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.6, r: Math.random() ** 2 * 1.8 + 0.3, t: Math.random() * 6 }));
+    snow = Array.from({ length: Math.round(W * H / (9000 * DPR * DPR)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.6, 2.6) * DPR, v: rnd(0.3, 1.1), p: Math.random() * 6, vx: 0 }));
+    buildLayers(); buildChalet();
+    const rope = Math.max(40, Math.min(innerHeight * 0.14, 120)); $("#sign").style.setProperty("--rope", rope + "px");
+  }
+  size(); addEventListener("resize", size);
+  addEventListener("pointermove", (e) => { tmx = e.clientX / innerWidth; tmy = e.clientY / innerHeight; lamp = { x: e.clientX * DPR, y: e.clientY * DPR }; });
+  addEventListener("deviceorientation", (e) => { if (e.gamma != null) { tmx = 0.5 + e.gamma / 90; tmy = 0.5 + (e.beta - 45) / 120; } });
+  function drawAurora(t) {
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 16 * DPR) { const y = H * (0.16 + k * 0.05) + Math.sin(x / W * 5 + t / 3000 + k) * H * 0.04 + Math.sin(x / W * 13 - t / 1700) * H * 0.012; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.lineWidth = H * (0.06 - k * 0.012); ctx.strokeStyle = ["rgba(45,212,191,.10)", "rgba(96,165,250,.09)", "rgba(167,139,250,.07)"][k]; ctx.stroke();
+    }
+  }
+  function loop(t) {
     if ($("#login").classList.contains("hidden")) { fxOn = false; return; }
-    ctx.clearRect(0, 0, W, H);
-    for (const s of stars) {
-      if (!still) { s.y += s.z * 0.35 * devicePixelRatio; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } }
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(ts / 900 + s.t));
-      ctx.fillStyle = `rgba(${180 + s.z * 60},${210 + s.z * 40},255,${a * s.z})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.z * 1.6 * devicePixelRatio, 0, 7); ctx.fill();
+    mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
+    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#02040d"); sky.addColorStop(0.55, "#0a1533"); sky.addColorStop(1, "#162a5a"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    for (const st of stars) { const a = 0.3 + 0.7 * Math.abs(Math.sin(t / 1100 + st.t)); ctx.fillStyle = `rgba(220,232,255,${a})`; ctx.fillRect(st.x - (mx - 0.5) * 8 * DPR, st.y, st.r * DPR, st.r * DPR); }
+    // lune
+    const mxp = W * 0.82 - (mx - 0.5) * 14 * DPR, myp = H * 0.16;
+    const mg = ctx.createRadialGradient(mxp, myp, 0, mxp, myp, H * 0.18); mg.addColorStop(0, "rgba(255,244,214,.45)"); mg.addColorStop(1, "rgba(255,244,214,0)"); ctx.fillStyle = mg; ctx.fillRect(mxp - H * 0.2, myp - H * 0.2, H * 0.4, H * 0.4);
+    ctx.fillStyle = "#fff6dc"; ctx.beginPath(); ctx.arc(mxp, myp, H * 0.04, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(200,190,160,.35)"; for (const [a, b, r] of [[-0.012, -0.01, 0.009], [0.014, 0.006, 0.007], [-0.004, 0.017, 0.005], [0.01, -0.018, 0.004]]) { ctx.beginPath(); ctx.arc(mxp + H * a, myp + H * b, H * r, 0, 7); ctx.fill(); }
+    if (!still) drawAurora(t);
+    layers.forEach((L, i) => {
+      ctx.drawImage(L.img, -W * 0.05 - (mx - 0.5) * W * L.par * 2, -(my - 0.5) * H * L.par);
+      if (i === 1 && chalet) { // le chalet entre deux couches
+        const C = chalet, x = W * 0.5 - C.img.width / 2 - (mx - 0.5) * W * 0.06, y = H * 0.72 - C.oy - C.h * 0.55;
+        C.sx = x; C.sy = y;
+        ctx.drawImage(C.img, x, y);
+        const flick = 0.85 + Math.sin(t / 130) * 0.05 + Math.sin(t / 47) * 0.04;
+        for (const [wx, wy, ww, wh] of [...C.win, C.door]) {
+          const X = x + C.ox + C.w * (0.1 + wx * 0.8), Y = y + C.oy + C.h * (0.25 + wy * 0.75), w2 = C.w * ww * 0.8, h2 = C.h * wh * 0.75;
+          const g = ctx.createRadialGradient(X + w2 / 2, Y + h2 / 2, 0, X + w2 / 2, Y + h2 / 2, w2 * 2.6); g.addColorStop(0, `rgba(255,180,80,${0.35 * flick})`); g.addColorStop(1, "rgba(255,160,60,0)"); ctx.fillStyle = g; ctx.fillRect(X - w2 * 2, Y - h2 * 2, w2 * 5, h2 * 5);
+          ctx.fillStyle = wx === C.door[0] ? `rgba(120,70,30,1)` : `rgba(255,${190 + Math.round(30 * flick)},110,${flick})`; ctx.fillRect(X, Y, w2, h2);
+          if (wx !== C.door[0]) { ctx.fillStyle = "#24150a"; ctx.fillRect(X + w2 / 2 - DPR, Y, 2 * DPR, h2); ctx.fillRect(X, Y + h2 / 2 - DPR, w2, 2 * DPR); }
+          else { ctx.fillStyle = "#f5c16c"; ctx.beginPath(); ctx.arc(X + w2 * 0.8, Y + h2 * 0.55, 2 * DPR, 0, 7); ctx.fill(); }
+        }
+        // fumée de la cheminée
+        const cx = x + C.ox + C.w * C.chim[0], cy = y + C.oy + C.h * C.chim[1];
+        if (!still && Math.random() < 0.35) smoke.push({ x: cx, y: cy, r: 6 * DPR, a: 0.35, vx: rnd(0.1, 0.5) * DPR, vy: -rnd(0.5, 0.9) * DPR });
+        for (const p of smoke) { p.x += p.vx + Math.sin(t / 900 + p.y / 50) * 0.2 * DPR; p.y += p.vy; p.r += 0.12 * DPR; p.a *= 0.988; ctx.fillStyle = `rgba(200,210,230,${p.a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+        smoke = smoke.filter((p) => p.a > 0.02);
+      }
+    });
+    // lanterne : le curseur éclaire la neige
+    if (lamp.x > 0) { const g = ctx.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, 160 * DPR); g.addColorStop(0, "rgba(255,200,120,.16)"); g.addColorStop(1, "rgba(255,200,120,0)"); ctx.fillStyle = g; ctx.fillRect(lamp.x - 160 * DPR, lamp.y - 160 * DPR, 320 * DPR, 320 * DPR); }
+    // neige : elle s'écarte autour du curseur
+    for (const f of snow) {
+      if (!still) {
+        f.y += f.v * DPR; f.p += 0.01; f.x += Math.sin(f.p) * 0.4 * DPR + f.vx; f.vx *= 0.95;
+        const dx = f.x - lamp.x, dy = f.y - lamp.y, d2 = dx * dx + dy * dy, R = 90 * DPR;
+        if (d2 < R * R) { const d = Math.sqrt(d2) || 1; f.vx += dx / d * 1.4; f.y += dy / d * 1.2; }
+        if (f.y > H) { f.y = -5; f.x = Math.random() * W; } if (f.x > W) f.x = 0; if (f.x < 0) f.x = W;
+      }
+      const near = lamp.x > 0 && Math.hypot(f.x - lamp.x, f.y - lamp.y) < 160 * DPR;
+      ctx.fillStyle = near ? "rgba(255,226,180,.95)" : "rgba(235,242,255,.85)"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
     }
     requestAnimationFrame(loop);
-  })(0);
-  const clock = () => { const c = $("#hudclock"); if (c) c.textContent = new Date().toLocaleTimeString("fr-BE"); };
-  clock(); setInterval(clock, 1000);
-  const msgs = ["Accès réservé à la direction", "Liaison avec le bot établie", "Identification requise"];
-  let mi = 0, ci = 0, del = false;
-  (function type() {
-    const t = $("#typed"); if (!t) return;
-    const m = msgs[mi];
-    t.textContent = m.slice(0, ci);
-    if (!del && ci < m.length) ci++; else if (!del) { del = true; return setTimeout(type, 1800); } else if (ci > 0) ci--; else { del = false; mi = (mi + 1) % msgs.length; }
-    setTimeout(type, del ? 28 : 55);
+  }
+  requestAnimationFrame(loop);
+  // la pancarte : balancement + glisser pour la faire bouger
+  const sign = $("#sign");
+  let ang = still ? 0 : 0.06, vel = 0, drag = null;
+  (function swing() {
+    if ($("#login").classList.contains("hidden")) return;
+    if (!drag) { vel += -ang * 0.012 - vel * 0.02; ang += vel; if (!still) ang += Math.sin(Date.now() / 1700) * 0.0004; }
+    sign.style.transform = `translateX(-50%) rotate(${ang}rad)`;
+    requestAnimationFrame(swing);
   })();
+  sign.addEventListener("pointerdown", (e) => { if (e.target.closest("a,button,input,summary,label")) return; drag = { x: e.clientX, a: ang }; sign.classList.add("drag"); sign.setPointerCapture(e.pointerId); });
+  sign.addEventListener("pointermove", (e) => { if (!drag) return; const na = Math.max(-0.5, Math.min(0.5, drag.a + (e.clientX - drag.x) / 500)); vel = na - ang; ang = na; });
+  const up = () => { if (!drag) return; drag = null; sign.classList.remove("drag"); };
+  sign.addEventListener("pointerup", up); sign.addEventListener("pointercancel", up);
+  // horloge + température « de montagne »
+  const clock = () => { const c = $("#hudclock"); if (c) c.textContent = new Date().toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" }); };
+  clock(); setInterval(clock, 15000);
+  // entrer dans le chalet : zoom sur la porte puis connexion Discord
+  $("#discBtn").addEventListener("click", (e) => {
+    if ($("#discBtn").style.opacity === ".45") return;
+    e.preventDefault();
+    $("#knockTxt").textContent = "Toc, toc… la porte s'ouvre 🔥";
+    if (chalet?.sx !== undefined) { const C = chalet; const X = (C.sx + C.ox + C.w * (0.1 + C.door[0] * 0.8 + C.door[2] * 0.4)) / DPR, Y = (C.sy + C.oy + C.h * (0.25 + C.door[1] * 0.75 + C.door[3] * 0.4)) / DPR; $("#scene").style.transformOrigin = `${X}px ${Y}px`; $("#glowdoor").style.background = `radial-gradient(circle at ${X}px ${Y}px,#ffd28a 0,#ff9f43 18%,transparent 60%)`; }
+    sign.style.transition = "opacity .5s"; sign.style.opacity = "0";
+    $("#scene").classList.add("enter"); $("#glowdoor").classList.add("on");
+    setTimeout(() => { location.href = "/auth/discord"; }, still ? 100 : 1250);
+  });
 }
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1469,7 +1574,7 @@ async function start() {
   $("#guildSel").innerHTML = S.guilds.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   $("#guildSel").value = S.gid;
   const hp = location.hash.slice(1);
-  if (PAGE[hp] && (hp !== "comptes" || ME.role === "admin")) S.page = hp;
+  if (PAGE[hp] && canSee(hp)) S.page = hp;
   try { await load(); go(S.page); } catch (err) { $("#main").innerHTML = `<div class="card empty">${esc(err.message)}</div>`; }
 }
 start();
