@@ -91,7 +91,7 @@ async function roleOf(discordId) {
   return a ? a.role : null;
 }
 // ---------- Droits par page ----------
-const PAGES = ["support", "identite", "salons", "accueil", "tickets", "carte", "employes", "paie", "quotas", "recrutement", "factures", "blanchiment", "infos", "giveaways", "annonces", "ouverture", "rolemenu"];
+const PAGES = ["support", "identite", "salons", "accueil", "tickets", "carte", "employes", "paie", "quotas", "recrutement", "factures", "blanchiment", "infos", "giveaways", "annonces", "ouverture", "rolemenu", "planning", "commandes"];
 async function pagesOf(discordId) {
   if (!discordId || ADMIN_IDS.includes(discordId)) return null; // null = tout
   const a = (await readStore()).accounts.find((x) => x.discordId === discordId);
@@ -102,7 +102,7 @@ const ACTION_PAGES = [
   [/^ticket-(reply|messages|close)$/, ["support", "tickets"]], [/^ticket-/, ["tickets"]],
   [/^(dossier-|warn-|recover$|emp-)/, ["employes"]], [/^pay-preview$/, ["paie", "employes"]], [/^(pay-|payslip-)/, ["paie"]],
   [/^quota-/, ["quotas"]], [/^recruit-/, ["recrutement"]], [/^invoice-/, ["factures"]], [/^laundry-/, ["blanchiment"]],
-  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
+  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^plan-/, ["planning"]], [/^(abs-|note-)/, ["employes"]], [/^eotw-/, ["paie"]], [/^(shop-|loyalty-)/, ["commandes"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
   [/^rolemenu$/, ["rolemenu"]], [/^menu-/, ["carte"]], [/^welcome-/, ["accueil"]], [/^refresh$/, null]
 ];
 const KEY_PAGES = { brand: "identite", welcome: "accueil", goodbye: "accueil", laundry: "blanchiment", menu: "carte", pay: "paie", quota: "quotas", tickets: "tickets", recruitment: "recrutement" };
