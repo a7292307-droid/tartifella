@@ -1647,7 +1647,8 @@ PAGE.giveaways = () => {
       <div class="gwbody"><div class="row" style="justify-content:space-between;gap:6px"><small class="muted">n°${g.id} · ${esc(chName(g.channelId))}</small>${g.status === 'running' ? `<span class="pill on">⏳ ${fmtLeft(g.endsAt)}</span>` : g.status === 'cancelled' ? '<span class="pill">Annulé</span>' : '<span class="pill">Terminé</span>'}</div>
       <b class="gwprize">${esc(g.prize)}</b>
       ${g.description ? `<div class="muted gwdesc">${esc(g.description)}</div>` : ''}
-      <div class="gwstats"><span>👥 <b>${g.entrants.length}</b> participant${g.entrants.length > 1 ? 's' : ''}</span><span>🏆 ${g.winners} gagnant${g.winners > 1 ? 's' : ''}</span></div>
+      <div class="gwstats"><button class="linkbtn" data-a="gwWho" data-id="${g.id}" style="background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit">👥 <b>${g.entrants.length}</b> participant${g.entrants.length > 1 ? 's' : ''} ${g.entrants.length ? `<span class="muted">${S.gwWho === g.id ? '▲' : '▼ voir'}</span>` : ''}</button><span>🏆 ${g.winners} gagnant${g.winners > 1 ? 's' : ''}</span></div>
+      ${S.gwWho === g.id ? `<div class="chips" style="margin:8px 0 0;max-height:220px;overflow:auto">${g.entrants.length ? g.entrants.map((id) => `<span class="chip">${g.winnersIds?.includes(id) ? '🏆 ' : ''}${esc(g.names?.[id] || memName(id))}</span>`).join('') : '<span class="muted">Personne pour l\'instant.</span>'}</div>` : ''}
       ${g.winnersIds?.length ? `<div class="gwwin">🎉 ${g.winnersIds.map((id) => `<b>${esc(memName(id))}</b>`).join(', ')}</div>` : g.status === 'ended' ? '<div class="muted">Aucun gagnant (pas de participant)</div>' : ''}
       <div class="row" style="gap:6px;margin-top:auto;padding-top:10px">${g.status === 'running' ? `<button class="btn sm" data-a="gwEnd" data-id="${g.id}">🏁 Tirer au sort maintenant</button><button class="btn ghost sm" data-a="gwCancel" data-id="${g.id}">Annuler</button>` : g.status === 'ended' ? `<button class="btn ghost sm" data-a="gwReroll" data-id="${g.id}">🔄 Nouveau gagnant</button>` : ''}<button class="btn ghost sm" data-a="gwDel" data-id="${g.id}" title="Supprimer">🗑️</button></div></div></div>`;
   return head('🎁 Giveaways', 'Fais gagner ce que tu veux : un lot, une photo si tu veux, une durée. Les membres cliquent sur « 🎉 Participer » et le bot tire au sort tout seul à la fin. Sur Discord : <code>/giveaway</code>.') + `
@@ -1665,6 +1666,18 @@ PAGE.giveaways = () => {
   <div><div class="card"><h2>⏳ En cours (${run.length})</h2>${run.length ? `<div class="gwgrid">${run.map(card).join('')}</div>` : '<div class="empty">Aucun giveaway en cours.</div>'}</div>
   <div class="card"><h2>📚 Terminés (${done.length})</h2>${done.length ? `<div class="gwgrid">${done.slice(0, 20).map(card).join('')}</div>` : '<div class="empty">Rien pour l\'instant.</div>'}</div></div></div>`;
 };
+// la page des giveaways se met à jour toute seule (participants en direct)
+const gwLive = () => {
+  clearInterval(S.gwTimer);
+  S.gwTimer = setInterval(async () => {
+    if (S.page !== 'giveaways') return clearInterval(S.gwTimer);
+    if (document.hidden || document.activeElement?.closest?.('.card input, .card textarea, .card select')) return;
+    const before = JSON.stringify((C().giveaways?.list || []).map((g) => [g.id, g.entrants.length, g.status]));
+    try { await load(); } catch { return; }
+    if (JSON.stringify((C().giveaways?.list || []).map((g) => [g.id, g.entrants.length, g.status])) !== before) { gwKeep(); render(); }
+  }, 15000);
+};
+ACT.gwWho = (b) => { gwKeep(); S.gwWho = S.gwWho === +b.dataset.id ? null : +b.dataset.id; render(); };
 const gwKeep = () => { S.gw = { ...(S.gw || {}), prize: v('gw_prize'), dur: v('gw_dur'), desc: v('gw_desc'), win: v('gw_win'), end: v('gw_end'), chan: v('gw_chan'), role: v('gw_role'), ping: v('gw_ping'), imageUrl: v('gw_url') }; };
 async function gwLoadFile(f) {
   if (!f || !/^image\//.test(f.type)) throw new Error('Choisis une image.');
@@ -1678,6 +1691,7 @@ AFTER.giveaways = () => {
   const drop = el('gwdrop'), file = el('gw_file');
   if (file) file.onchange = () => gwLoadFile(file.files[0]).catch((e) => toast(e.message, 'err'));
   if (drop) { drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); gwLoadFile(e.dataTransfer.files[0]).catch((x) => toast(x.message, 'err')); }; }
+  gwLive();
 };
 ACT.gwImgClear = () => { gwKeep(); S.gw.imageData = null; S.gw.imageUrl = ''; render(); };
 ACT.gwCreate = async () => {
