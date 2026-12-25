@@ -417,8 +417,8 @@ const NAV = [
   ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
   ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["planning", "📅", "Planning absences"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["recrutement", "💼", "Recrutement"]]],
-  ["Services", [["commandes", "🛒", "Commandes clients"], ["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
-  ["Publier", [["giveaways", "🎁", "Giveaways"], ["infos", "📜", "Grille, radio & règlement"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
+  ["Services", [["commandes", "🛒", "Commandes clients"], ["factures", "🧾", "Factures"], ["compta", "📊", "Compta & taxe"], ["partenaires", "🤝", "Partenaires"], ["blanchiment", "💸", "Blanchiment"]]],
+  ["Publier", [["evenements", "🎉", "Événements"], ["pubs", "📣", "Pubs & menu du jour"], ["giveaways", "🎁", "Giveaways"], ["infos", "📜", "Grille, radio & règlement"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
 let ME = null;
 const canSee = (id) => id === "dashboard" || id === "comptes" ? (id !== "comptes" || ME?.role === "admin") : !Array.isArray(ME?.pages) || ME.pages.includes(id);
@@ -1007,6 +1007,7 @@ PAGE.employes = () => {
       <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="dosRehire" data-u="${uid}">🔄 Réembaucher</button> <button class="btn ghost sm" data-a="dosEdit" data-u="${uid}">✏️ Données RP</button></td></tr>`;
     }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). « 🔄 Réembaucher » lui rend son dossier (même salon, même historique), ses accès et ses rôles. Sur Discord : <code>/reembaucher</code>.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
   </details>
+  ${rhCard()}
   ${warnCard()}
   <div class="card"><div class="row" style="justify-content:space-between"><h2>📈 Propositions de montée en grade</h2><button class="btn ghost sm" data-a="propLoad">🔄 Recalculer</button></div>
     <p class="muted">Calculées sur la semaine en cours d'après les critères de chaque grade (page <a href="#paie" data-go="paie">Paie & grades</a> : % du quota ou nombre de semaines au quota). Valide-les une par une : rôles, dossier et site sont mis à jour tout de suite.</p>
@@ -1132,6 +1133,7 @@ PAGE.paie = () => {
   <div class="card"><div class="row" style="justify-content:space-between"><div><h2>🗓️ Semaine en cours</h2><p class="muted" style="margin:0" id="wkperiod">Calcul en cours…</p></div><button class="btn ghost sm" data-a="payPreview">⟳ Recalculer</button></div>
     <div id="week" style="margin-top:14px"><div class="empty">Calcul de la paie…</div></div>
   </div>
+  ${primesCard()}
   ${eotwCard()}
   <div class="card"><h2>📚 Fiches de paie ${unpaid.length ? `<span class="pill off">${unpaid.length} à payer</span>` : ''}</h2>
     ${hist.length ? `<div class="tw"><table><tr><th>N°</th><th>Employé</th><th>Grade</th><th>Semaine du</th><th>Ventes</th><th>À verser</th><th>Statut</th><th></th></tr>${hist.slice(0, 80).map((h) => `<tr><td><b>${String(h.number).padStart(4, '0')}</b></td><td>${esc(c.dossiers.list[h.uid]?.nom || memName(h.uid))}</td><td class="muted">${esc(h.grade || '—')}${h.promotion ? `<br><small class="ok">↑ ${esc(h.promotion)}</small>` : ''}</td><td class="muted">${h.week ? new Date(h.week).toLocaleDateString('fr-BE') : '—'}</td><td>${unit(h.done || 0)}</td><td><b>${money(h.total)}</b></td><td>${h.paid ? '<span class="pill on">✅ Payée</span>' : '<span class="pill off">⏳ À payer</span>'}</td><td style="text-align:right">${h.paid ? '' : `<button class="btn sm" data-a="payPaid" data-u="${h.uid}" data-n="${h.number}">💸 Marquer payée</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune fiche de paie envoyée pour le moment.</div>'}
@@ -1463,6 +1465,176 @@ ACT.shSave = () => act('shop-settings', { channel: v('sh_ch'), pingRole: v('sh_p
 ACT.shPub = () => { if (!v('sh_pub')) throw new Error('Choisis le salon des clients.'); return act('shop-publish', { channel: v('sh_pub') }); };
 ACT.lyEdit = (b) => { const n = prompt('Nombre de commandes de ce client :', b.dataset.n); if (n === null) return; return act('loyalty-set', { userId: b.dataset.u, count: Number(n) }); };
 
+
+/* ===================== RP : contrats, badges, démissions ===================== */
+const RPc = () => C().rp || {};
+const imgModal = (src, title) => { el('idview').innerHTML = `<hr><div class="row" style="justify-content:space-between"><h2>${title}</h2><button class="btn ghost sm" data-a="closeId">Fermer</button></div><img src="${src}" style="max-width:100%;border-radius:14px;margin-top:10px">`; el('idview').scrollIntoView({ behavior: 'smooth' }); };
+function rhCard() {
+  const x = RPc(), L = C().dossiers.list, now = Date.now();
+  const emps = Object.entries(L).filter(([, d]) => d.status === 'employe');
+  const res = (x.resign?.list || []).filter((r) => r.status === 'pending' || r.status === 'ok');
+  const ctr = (d) => !d.contract ? '<span class="muted">— aucun</span>' : d.contract.signedAt ? `<span class="pill on">✍️ Signé le ${dstr(d.contract.signedAt)}</span>` : '<span class="pill">⏳ À signer</span>';
+  return `<div class="card"><h2>📝 Contrats, badges & démissions ${res.filter((r) => r.status === 'pending').length ? `<span class="pill off">${res.filter((r) => r.status === 'pending').length} démission(s) à traiter</span>` : ''}</h2>
+    <p class="muted">À chaque embauche, le bot envoie le <b>contrat en image</b> dans le dossier (bouton « ✍️ Signer ») et publie le <b>badge employé</b> (mis à jour tout seul à chaque promotion ou changement de nom). Sur la fiche épinglée, l'employé a aussi les boutons « 👋 Démissionner » et « 🪪 Mon badge ».</p>
+    ${res.length ? `<h3 style="font-size:15px;margin:14px 0 8px">👋 Démissions</h3><div class="tw"><table><tr><th>Employé</th><th>Motif</th><th>Préavis</th><th>Statut</th><th></th></tr>${res.map((r) => `<tr><td><b>${esc(L[r.uid]?.nom || memName(r.uid))}</b><br><small class="muted">${dstr(r.at)}</small></td><td>${esc(r.reason)}</td><td>${r.notice ? r.notice + ' jour(s)' : 'immédiat'}</td><td>${r.status === 'pending' ? '<span class="pill">⏳ En attente</span>' : `<span class="pill off">Départ le ${dstr(r.leaveAt)}</span>`}</td><td style="white-space:nowrap;text-align:right">${r.status === 'pending' ? `<button class="btn sm" data-a="resOk" data-id="${r.id}">✅ Accepter</button> <button class="btn ghost sm" data-a="resNo" data-id="${r.id}">Refuser</button>` : ''}</td></tr>`).join('')}</table></div>` : ''}
+    <div class="tw" style="margin-top:12px"><table><tr><th>Employé</th><th>Matricule</th><th>Contrat</th><th>Badge</th><th></th></tr>${emps.map(([uid, d]) => `<tr><td><b>${esc(d.nom || memName(uid))}</b></td><td class="muted">${esc(d.matricule || '—')}</td><td>${ctr(d)}</td><td>${d.badge?.m ? '<span class="pill on">Publié</span>' : '<span class="muted">—</span>'}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-a="ctrView" data-u="${uid}" title="Voir le contrat">📄</button> <button class="btn ghost sm" data-a="ctrSend" data-u="${uid}">${d.contract ? 'Renvoyer' : 'Envoyer'} le contrat</button> <button class="btn ghost sm" data-a="bdgView" data-u="${uid}" title="Voir le badge">🪪</button> <button class="btn ghost sm" data-a="bdgPost" data-u="${uid}">${d.badge?.m ? 'Mettre à jour' : 'Publier'} le badge</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucun employé.</td></tr>'}</table></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">⚙️ Réglages du contrat et du badge</summary><div style="margin-top:12px">
+      <div class="grid g3"><div style="align-self:end">${SW('ct_on', x.contract?.enabled !== false, 'Envoyer le contrat à l\'embauche')}</div><div style="align-self:end">${SW('bd_on', x.badge?.enabled !== false, 'Publier le badge à l\'embauche')}</div>${F('Préfixe du matricule', I('bd_px', x.badge?.prefix || 'TF', 'maxlength="6"'), 'Ex : TF-0007')}</div><div style="height:12px"></div>
+      ${F('Clauses du contrat', T('ct_cl', x.contract?.clauses || '', 5, 'maxlength="1500"'), 'Une clause par ligne. Le poste, la rémunération (selon le grade) et la date sont ajoutés automatiquement.')}
+      <div class="actions"><button class="btn ghost" data-a="bdgAll">🪪 Publier / mettre à jour le badge de tous</button><button class="btn" data-a="ctrSet">Enregistrer</button></div></div></details></div>`;
+}
+ACT.resOk = (b) => { if (confirm('Accepter cette démission ? (départ immédiat si pas de préavis)')) return act('rp-resign-decide', { id: b.dataset.id, ok: true }); };
+ACT.resNo = (b) => act('rp-resign-decide', { id: b.dataset.id, ok: false });
+ACT.ctrSend = (b) => act('rp-contract-send', { userId: b.dataset.u });
+ACT.bdgPost = (b) => act('rp-badge', { userId: b.dataset.u });
+ACT.bdgAll = () => { if (confirm('Publier ou mettre à jour le badge de tous les employés ?')) return act('rp-badge-all', {}); };
+ACT.ctrView = async (b) => { const j = await act('rp-contract-image', { userId: b.dataset.u }, { reload: false }); imgModal(j.image, '📄 Contrat de travail'); };
+ACT.bdgView = async (b) => { const j = await act('rp-badge-image', { userId: b.dataset.u }, { reload: false }); imgModal(j.image, '🪪 Badge employé'); };
+ACT.ctrSet = () => act('rp-contract-settings', { enabled: ck('ct_on'), badgeEnabled: ck('bd_on'), prefix: v('bd_px'), clauses: v('ct_cl') });
+
+/* ===================== Primes ===================== */
+function primesCard() {
+  const P = RPc().primes || [], L = C().dossiers.list;
+  const pend = P.filter((p) => !p.paid), paid = P.filter((p) => p.paid).slice(0, 8);
+  const emps = S.d.members.filter((m) => L[m.id]?.status === 'employe' || m.employee);
+  const row = (p) => `<tr><td><b>${esc(L[p.uid]?.nom || memName(p.uid))}</b></td><td>${esc(p.reason)}</td><td><b>${money(p.amount)}</b></td><td class="muted">${dstr(p.at)}</td><td>${p.paid ? `<span class="pill on">Payée</span>` : `<button class="btn ghost sm" data-a="prDel" data-id="${p.id}">🗑️</button>`}</td></tr>`;
+  return `<div class="card"><h2>🎁 Primes ${pend.length ? `<span class="pill">${pend.length} sur la prochaine paie · ${money(pend.reduce((a, p) => a + p.amount, 0))}</span>` : ''}</h2>
+    <p class="muted">Bonus ponctuels (event, meilleur service, ancienneté…). Ils s'ajoutent tout seuls à la <b>prochaine fiche de paie</b> de l'employé. Sur Discord : <code>/rh prime</code>.</p>
+    <div class="grid g4">${F('Employé', memSel('pr_u', emps))}${F('Montant', I('pr_a', '', 'type="number" min="1" step="any" placeholder="500"'))}${F('Raison', I('pr_r', '', 'maxlength="80" placeholder="Meilleur service de l\'event"'))}<div style="align-self:end"><button class="btn" data-a="prAdd">🎁 Donner la prime</button></div></div>
+    ${pend.length + paid.length ? `<div class="tw" style="margin-top:14px"><table><tr><th>Employé</th><th>Raison</th><th>Montant</th><th>Date</th><th></th></tr>${pend.map(row).join('')}${paid.map(row).join('')}</table></div>` : ''}</div>`;
+}
+ACT.prAdd = () => { if (!v('pr_u') || !(Number(v('pr_a')) > 0)) throw new Error("Choisis l'employé et le montant."); return act('rp-prime-add', { userId: v('pr_u'), amount: Number(v('pr_a')), reason: v('pr_r') || 'Prime' }); };
+ACT.prDel = (b) => { if (confirm('Supprimer cette prime ?')) return act('rp-prime-del', { id: b.dataset.id }); };
+
+/* ===================== Compta & taxe ===================== */
+const CATS_IN = ['Ventes', 'Partenariat', 'Sponsoring', 'Subvention', 'Autre recette'];
+const CATS_OUT = ['Matières premières', 'Véhicules', 'Loyer', 'Équipement', 'Taxe', 'Partenaire', 'Autre dépense'];
+PAGE.compta = () => {
+  const c = RPc().compta || {}, E2 = c.entries || [], B = c.bilans || [];
+  const kind = S.ckind || 'out';
+  return head('📊 Compta & taxe', 'Caisse de l\'entreprise : les factures clients et les ventes PNG sont comptées toutes seules, tu ajoutes les dépenses (matières, véhicules, loyer…). À chaque clôture de la paie, le bot poste le bilan de la semaine en image et la déclaration fiscale pour l\'État.') + `
+  <div id="cpPrev"><div class="grid g4" style="margin-bottom:18px">${stat('💵', '…', 'chiffre d\'affaires')}${stat('📉', '…', 'dépenses')}${stat('📈', '…', 'bénéfice')}${stat('🏛️', '…', 'taxe due')}</div></div>
+  <div class="split"><div class="card"><h2>➕ Nouvelle opération</h2>
+    <div class="row" style="gap:6px;margin-bottom:12px"><button class="btn ${kind === 'out' ? '' : 'ghost'} sm" data-a="cKind" data-k="out">📉 Dépense</button><button class="btn ${kind === 'in' ? '' : 'ghost'} sm" data-a="cKind" data-k="in">📈 Recette</button></div>
+    <div class="grid g3">${F('Montant', I('ce_a', '', 'type="number" min="0.01" step="any"'))}${F('Catégorie', `<select id="ce_c">${(kind === 'in' ? CATS_IN : CATS_OUT).map((x) => `<option>${x}</option>`).join('')}</select>`)}${F('Détail', I('ce_l', '', 'maxlength="120" placeholder="Plein du camion, loyer de décembre…"'))}</div>
+    <div class="actions"><button class="btn" data-a="cAdd">Enregistrer</button></div>
+    <hr><h3 style="font-size:15px;margin:0 0 8px">Dernières opérations</h3>
+    ${E2.length ? `<div class="tw"><table>${E2.slice(0, 25).map((e) => `<tr><td class="muted" style="white-space:nowrap">${dstr(e.at)}</td><td>${e.kind === 'in' ? '📈' : '📉'} ${esc(e.cat)}<br><small class="muted">${esc(e.label || '')}</small></td><td style="white-space:nowrap;text-align:right"><b class="${e.kind === 'in' ? 'ok' : ''}">${e.kind === 'in' ? '+' : '−'} ${money(e.amount)}</b></td><td>${e.ref ? '' : `<button class="btn ghost sm" data-a="cDel" data-id="${e.id}">🗑️</button>`}</td></tr>`).join('')}</table></div>` : '<div class="empty">Aucune opération manuelle.</div>'}</div>
+  <div><div class="card"><h2>👀 Bilan en cours</h2><p class="muted">Provisoire : les salaires sont estimés d'après la semaine en cours.</p><div id="cpImg"><button class="btn ghost" data-a="cPrevImg">🖼️ Voir le bilan en image</button></div></div>
+  <div class="card"><h2>⚙️ Réglages</h2>
+    <div class="grid g2">${F('Salon des bilans', chSel('cs_ch', c.channel || null, { none: '— Ne pas publier —' }))}${F('Salon du gouvernement (déclarations)', chSel('cs_gov', c.govChannel || null, { none: '— Ne pas envoyer —' }), 'La déclaration fiscale y est postée en image')}</div><div style="height:12px"></div>
+    <div class="grid g3">${F('Taux de la taxe (%)', I('cs_rate', c.taxRate ?? 10, 'type="number" min="0" max="100" step="any"'))}${F('Calculée sur', `<select id="cs_base"><option value="benefice"${c.taxBase !== 'ca' ? ' selected' : ''}>le bénéfice</option><option value="ca"${c.taxBase === 'ca' ? ' selected' : ''}>le chiffre d'affaires</option></select>`)}${F(`Prix d'une vente PNG`, I('cs_qp', c.quotaPrice || '', `type="number" min="0" step="any" placeholder="${C().pay?.salePrice || 0}"`), 'Vide = prix de vente des grades')}</div>
+    <div class="actions"><button class="btn" data-a="cSet">Enregistrer</button></div></div></div></div>
+  <div class="card"><h2>🗂️ Bilans de la semaine</h2>${B.length ? `<div class="tw"><table><tr><th>N°</th><th>Période</th><th>CA</th><th>Dépenses</th><th>Bénéfice</th><th>Taxe</th><th></th></tr>${B.map((b) => `<tr><td><b>${String(b.n).padStart(3, '0')}</b></td><td class="muted">${dstr(b.from)} → ${dstr(b.to)}</td><td>${money(b.ca)}</td><td>${money(b.dep)}</td><td><b class="${b.profit >= 0 ? 'ok' : 'bad-t'}">${money(b.profit)}</b></td><td>${money(b.tax)} ${b.taxPaid ? '<span class="pill on">Payée</span>' : b.tax ? '<span class="pill">À payer</span>' : ''}</td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-a="bImg" data-n="${b.n}" data-k="bilan" title="Bilan">📊</button> <button class="btn ghost sm" data-a="bImg" data-n="${b.n}" data-k="decl" title="Déclaration fiscale">🏛️</button> ${!b.taxPaid && b.tax ? `<button class="btn sm" data-a="bPaid" data-n="${b.n}">Taxe payée</button>` : ''}</td></tr>`).join('')}</table></div><div id="bView"></div>` : '<div class="empty">Le premier bilan sera fait à la prochaine clôture de la paie.</div>'}</div>`;
+};
+AFTER.compta = async () => {
+  try {
+    const j = await act('rp-compta-preview', {}, { reload: false, quiet: true });
+    const b = j.period;
+    if (el('cpPrev')) el('cpPrev').innerHTML = `<div class="grid g4" style="margin-bottom:18px">${stat('💵', money(b.ca), `chiffre d'affaires depuis le ${dstr(b.from)}`)}${stat('📉', money(b.dep), `dépenses (dont ${money(b.salaries)} de salaires)`)}${stat(b.profit >= 0 ? '📈' : '⚠️', money(b.profit), b.profit >= 0 ? 'bénéfice' : 'perte')}${stat('🏛️', money(b.tax), `taxe due (${num(b.rate)} %)`)}</div>`;
+  } catch {}
+};
+ACT.cKind = (b) => { S.ckind = b.dataset.k; render(); };
+ACT.cAdd = () => { if (!(Number(v('ce_a')) > 0)) throw new Error('Indique le montant.'); return act('rp-entry-add', { kind: S.ckind || 'out', cat: v('ce_c'), label: v('ce_l'), amount: Number(v('ce_a')) }); };
+ACT.cDel = (b) => { if (confirm('Supprimer cette opération ?')) return act('rp-entry-del', { id: b.dataset.id }); };
+ACT.cSet = () => act('rp-compta-settings', { channel: v('cs_ch'), govChannel: v('cs_gov'), taxRate: v('cs_rate'), taxBase: v('cs_base'), quotaPrice: v('cs_qp') });
+ACT.cPrevImg = async () => { el('cpImg').innerHTML = '<div class="loading" style="min-height:80px">Génération…</div>'; const j = await act('rp-compta-preview', { image: true }, { reload: false }); el('cpImg').innerHTML = `<img src="${j.image}" style="max-width:100%;border-radius:12px">`; };
+ACT.bImg = async (b) => { el('bView').innerHTML = '<div class="loading" style="min-height:80px">Génération…</div>'; const j = await act('rp-bilan-image', { n: +b.dataset.n, kind: b.dataset.k }, { reload: false }); el('bView').innerHTML = `<hr><img src="${j.image}" style="max-width:100%;border-radius:12px">`; };
+ACT.bPaid = (b) => { if (confirm('Marquer la taxe comme payée ? Une dépense « Taxe » sera ajoutée.')) return act('rp-tax-paid', { n: +b.dataset.n }); };
+
+/* ===================== Partenaires ===================== */
+const PTYPES = { remise: '🏷️ Remise', fourniture: '📦 Fourniture', sponsoring: '🤝 Sponsoring', autre: '📝 Autre' };
+PAGE.partenaires = () => {
+  const P = RPc().partners || {}, list = P.list || [], inv = P.invoices || [];
+  const ed = S.pEdit || {};
+  const owe = (pid, dir) => inv.filter((x) => x.pid === pid && x.dir === dir && x.status !== 'paid').reduce((a, x) => a + x.amount, 0);
+  const pname = (id) => list.find((p) => p.id === id)?.name || '—';
+  return head('🤝 Partenaires', 'Accords avec les autres entreprises RP : remises, fournitures, sponsoring. Tu fais des factures entre entreprises et tu vois qui doit quoi. Quand une facture est payée, elle passe toute seule dans la compta.') + `
+  <div class="card"><h2>📋 Partenaires</h2>${list.length ? `<div class="tw"><table><tr><th>Entreprise</th><th>Accord</th><th>Contact</th><th>Ils nous doivent</th><th>On leur doit</th><th></th></tr>${list.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.active === false ? ' <span class="pill off">Inactif</span>' : ''}<br><small class="muted">depuis le ${dstr(p.since)}</small></td><td>${PTYPES[p.type] || p.type}${p.discount ? ` · <b>${num(p.discount)} %</b>` : ''}${p.terms ? `<br><small class="muted">${esc(p.terms)}</small>` : ''}</td><td>${p.contactId ? esc(memName(p.contactId)) : '<span class="muted">—</span>'}</td><td><b class="${owe(p.id, 'in') ? 'ok' : 'muted'}">${money(owe(p.id, 'in'))}</b></td><td><b class="${owe(p.id, 'out') ? 'bad-t' : 'muted'}">${money(owe(p.id, 'out'))}</b></td><td style="white-space:nowrap"><button class="btn ghost sm" data-a="pEdit" data-id="${p.id}">✏️</button> <button class="btn ghost sm" data-a="pDel" data-id="${p.id}">🗑️</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Aucun partenaire pour le moment.</div>'}</div>
+  <div class="split"><div class="card"><h2>${ed.id ? '✏️ Modifier le partenaire' : '➕ Nouveau partenaire'}</h2>
+    <div class="grid g2">${F('Entreprise', I('pa_n', ed.name || '', 'maxlength="60" placeholder="Bennys Motorworks"'))}${F('Type d\'accord', `<select id="pa_t">${Object.entries(PTYPES).map(([k, l]) => `<option value="${k}"${ed.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}</div><div style="height:12px"></div>
+    <div class="grid g3">${F('Remise accordée (%)', I('pa_d', ed.discount || '', 'type="number" min="0" max="100" step="any"'))}${F('Contact (patron)', memSel('pa_c', S.d.members, '— Aucun —'))}${F('Salon partagé', chSel('pa_ch', ed.channel || null, { none: '— Aucun —' }), 'Les factures y sont envoyées')}</div><div style="height:12px"></div>
+    ${F('Conditions de l\'accord', T('pa_x', ed.terms || '', 3, 'maxlength="500" placeholder="−15 % sur les menus pour leurs employés, livraison de 50 kg de pommes de terre / semaine…"'))}
+    ${ed.id ? `<div style="margin-top:10px">${SW('pa_on', ed.active !== false, 'Partenariat actif')}</div>` : ''}
+    <div class="actions">${ed.id ? '<button class="btn ghost" data-a="pNew">Annuler</button>' : ''}<button class="btn" data-a="pSave">Enregistrer</button></div></div>
+  <div class="card"><h2>🧾 Nouvelle facture entre entreprises</h2>
+    ${list.length ? `<div class="grid g2">${F('Partenaire', `<select id="bb_p">${list.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`)}${F('Sens', `<select id="bb_d"><option value="in">On leur facture (ils nous doivent)</option><option value="out">Ils nous facturent (on leur doit)</option></select>`)}</div><div style="height:12px"></div>
+    <div class="grid g2">${F('Libellé', I('bb_l', '', 'maxlength="100" placeholder="Traiteur pour leur soirée"'))}${F('Montant', I('bb_a', '', 'type="number" min="0.01" step="any"'))}</div>
+    <div class="actions"><button class="btn" data-a="bbNew">Créer la facture</button></div>` : '<div class="empty">Ajoute d\'abord un partenaire.</div>'}
+    <hr>${F('Salon des factures partenaires (copie)', chSel('bb_ch', P.channel || null, { none: '— Aucun —' }))}<div class="actions"><button class="btn ghost sm" data-a="bbSet">Enregistrer</button></div></div></div>
+  <div class="card"><h2>📒 Factures entre entreprises</h2>${inv.length ? `<div class="tw"><table><tr><th>N°</th><th>Partenaire</th><th>Libellé</th><th>Sens</th><th>Montant</th><th>Statut</th><th></th></tr>${inv.slice(0, 60).map((x) => `<tr><td><b>B2B-${String(x.n).padStart(4, '0')}</b><br><small class="muted">${dstr(x.at)}</small></td><td>${esc(pname(x.pid))}</td><td>${esc(x.label)}</td><td>${x.dir === 'in' ? '📥 Ils nous doivent' : '📤 On leur doit'}</td><td><b>${money(x.amount)}</b></td><td>${x.status === 'paid' ? `<span class="pill on">Payée</span>` : '<span class="pill">⏳ En attente</span>'}</td><td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-a="bbImg" data-n="${x.n}">👁️</button> ${x.status !== 'paid' ? `<button class="btn sm" data-a="bbPaid" data-n="${x.n}">✅ Payée</button> <button class="btn ghost sm" data-a="bbDel" data-n="${x.n}">🗑️</button>` : ''}</td></tr>`).join('')}</table></div><div id="bbView"></div>` : '<div class="empty">Aucune facture.</div>'}</div>`;
+};
+AFTER.partenaires = () => { if (S.pEdit?.contactId && el('pa_c')) el('pa_c').value = S.pEdit.contactId; };
+ACT.pEdit = (b) => { S.pEdit = { ...(RPc().partners.list.find((p) => p.id === b.dataset.id) || {}) }; render(); window.scrollTo({ top: 0 }); };
+ACT.pNew = () => { S.pEdit = null; render(); };
+ACT.pSave = async () => { if (!v('pa_n').trim()) throw new Error('Indique le nom de l\'entreprise.'); await act('rp-partner-save', { partner: { id: S.pEdit?.id, name: v('pa_n'), type: v('pa_t'), discount: v('pa_d'), contactId: v('pa_c'), channel: v('pa_ch'), terms: v('pa_x'), active: el('pa_on') ? ck('pa_on') : true } }); S.pEdit = null; render(); };
+ACT.pDel = (b) => { if (confirm('Supprimer ce partenaire ?')) return act('rp-partner-del', { id: b.dataset.id }); };
+ACT.bbNew = () => { if (!(Number(v('bb_a')) > 0)) throw new Error('Indique le montant.'); return act('rp-b2b-create', { pid: v('bb_p'), dir: v('bb_d'), label: v('bb_l'), amount: Number(v('bb_a')) }); };
+ACT.bbSet = () => act('rp-partners-settings', { channel: v('bb_ch') });
+ACT.bbPaid = (b) => { if (confirm('Marquer payée ? Elle sera ajoutée à la compta.')) return act('rp-b2b-paid', { n: +b.dataset.n }); };
+ACT.bbDel = (b) => { if (confirm('Supprimer cette facture ?')) return act('rp-b2b-del', { n: +b.dataset.n }); };
+ACT.bbImg = async (b) => { const j = await act('rp-b2b-image', { n: +b.dataset.n }, { reload: false }); el('bbView').innerHTML = `<hr><img src="${j.image}" style="max-width:100%;border-radius:12px">`; };
+
+/* ===================== Événements ===================== */
+PAGE.evenements = () => {
+  const x = RPc().events || {}, list = x.list || [], now = Date.now();
+  const up = list.filter((e) => e.status === 'open' && e.at > now).sort((a, b) => a.at - b.at), past = list.filter((e) => !(e.status === 'open' && e.at > now));
+  const row = (e) => `<div class="list-row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><b style="font-size:16px">${e.status === 'cancelled' ? '❌ ' : '🎉 '}${esc(e.title)}</b><br><small class="muted">📅 ${new Date(e.at).toLocaleString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${e.place ? ' · 📍 ' + esc(e.place) : ''}</small>
+      <div class="chips" style="margin:6px 0 0"><span class="chip">🙋 ${e.going.length}${e.max ? '/' + e.max : ''} inscrit(s)</span>${e.going.slice(0, 12).map((u) => `<span class="chip">${esc(memName(u))}</span>`).join('')}</div></div>
+    <div style="white-space:nowrap">${e.status === 'open' && e.at > now ? `<button class="btn ghost sm" data-a="evCancel" data-id="${e.id}">Annuler</button> ` : ''}<button class="btn ghost sm" data-a="evDel" data-id="${e.id}" title="Supprimer">🗑️</button></div></div>`;
+  return head('🎉 Événements', 'Soirée raclette, dégustation, ouverture spéciale… Annonce avec bannière, bouton « 🙋 Je viens » avec le nombre de participants, et rappel automatique aux inscrits avant le début. Sur Discord : <code>/evenement</code>.') + `
+  <div class="split"><div class="card"><h2>➕ Nouvel événement</h2>
+    ${F('Titre', I('ev_t', '', 'maxlength="80" placeholder="Soirée raclette"'))}<div style="height:12px"></div>
+    <div class="grid g2">${F('Date et heure', I('ev_w', '', 'type="datetime-local"'))}${F('Lieu', I('ev_p', '', 'maxlength="80" placeholder="Chalet Tartifella, Paleto Bay"'))}</div><div style="height:12px"></div>
+    ${F('Description', T('ev_d', '', 4, 'maxlength="1500" placeholder="Raclette à volonté, DJ, tombola…"'))}<div style="height:12px"></div>
+    <div class="grid g3">${F('Places max', I('ev_m', 0, 'type="number" min="0"'), '0 = illimité')}${F('Salon', chSel('ev_ch', x.channel || null, { none: '— Choisir —' }))}${F('Image (lien)', I('ev_i', '', 'placeholder="https://… (sinon bannière auto)"'))}</div>
+    <div class="actions"><button class="btn" data-a="evNew">📤 Publier l'événement</button></div></div>
+  <div class="card"><h2>⚙️ Réglages</h2>
+    ${F('Salon par défaut', chSel('evs_ch', x.channel || null, { none: '— Aucun —' }))}<div style="height:12px"></div>
+    <div class="grid g2">${F('Rôle mentionné à l\'annonce', roleSel('evs_r', x.pingRole || null, { none: '— Personne —' }))}${F('Rappel avant le début (min)', I('evs_m', x.remindMin ?? 60, 'type="number" min="5" max="1440"'))}</div>
+    <div class="actions"><button class="btn ghost" data-a="evSet">Enregistrer</button></div></div></div>
+  <div class="card"><h2>📅 À venir (${up.length})</h2>${up.length ? up.map(row).join('') : '<div class="empty">Aucun événement prévu.</div>'}</div>
+  ${past.length ? `<div class="card"><h2>🕘 Passés et annulés</h2>${past.slice(0, 15).map(row).join('')}</div>` : ''}`;
+};
+ACT.evNew = () => { if (!v('ev_t').trim() || !v('ev_w')) throw new Error('Indique le titre, la date et l\'heure.'); return act('rp-event-create', { title: v('ev_t'), at: new Date(v('ev_w')).getTime(), place: v('ev_p'), desc: v('ev_d'), max: v('ev_m'), channel: v('ev_ch'), image: v('ev_i') }); };
+ACT.evSet = () => act('rp-events-settings', { channel: v('evs_ch'), pingRole: v('evs_r'), remindMin: v('evs_m') });
+ACT.evCancel = (b) => { if (confirm('Annuler cet événement ? Les inscrits seront prévenus.')) return act('rp-event-cancel', { id: b.dataset.id }); };
+ACT.evDel = (b) => { if (confirm('Supprimer cet événement (et son message) ?')) return act('rp-event-del', { id: b.dataset.id }); };
+
+/* ===================== Pubs & menu du jour ===================== */
+PAGE.pubs = () => {
+  const a = RPc().ads || {}, dl = RPc().daily || {}, menu = C().menu?.items || [];
+  if (!S.ads) S.ads = JSON.parse(JSON.stringify(a.items || []));
+  const t = dl.today && dl.today.day === new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Brussels' }) ? dl.today : null;
+  return head('📣 Pubs & menu du jour', 'Une pub tourne automatiquement dans le salon pub du serveur, et un plat est mis en avant chaque jour à prix spécial (appliqué tout seul sur les factures et les commandes du jour).') + `
+  <div class="card"><h2>📣 Pubs programmées ${a.enabled ? '<span class="pill on">Active</span>' : '<span class="pill off">Arrêtée</span>'}</h2>
+    <div class="grid g4">${F('Salon pub', chSel('ad_ch', a.channel || null, { none: '— Choisir —' }))}${F('Toutes les (minutes)', I('ad_ev', a.everyMin ?? 180, 'type="number" min="15"'), '180 = toutes les 3 h')}<div style="align-self:end">${SW('ad_open', !!a.onlyOpen, 'Seulement quand c\'est ouvert', 'd\'après la dernière /ouverture')}</div><div style="align-self:end">${SW('ad_del', a.deletePrev !== false, 'Effacer la pub précédente')}</div></div>
+    <div style="margin-top:12px">${SW('ad_on', !!a.enabled, 'Activer la rotation automatique')}</div>
+    <hr><h3 style="font-size:15px;margin:0 0 10px">Visuels (ils tournent à tour de rôle)</h3>
+    ${S.ads.map((it, k) => `<div class="card" style="background:rgba(0,0,0,.15);margin-bottom:10px"><div class="grid g2">${F('Titre', `<input data-ad="${k}" data-k="title" value="${esc(it.title || '')}" maxlength="80">`)}${F('Image (lien, sinon bannière auto)', `<input data-ad="${k}" data-k="image" value="${esc(it.image || '')}" placeholder="https://…">`)}</div><div style="height:10px"></div>
+      ${F('Texte', `<textarea data-ad="${k}" data-k="text" rows="3" maxlength="2000">${esc(it.text || '')}</textarea>`)}
+      <div class="row" style="justify-content:space-between;margin-top:8px"><small class="muted">${it.posts ? `Publiée ${it.posts} fois` : 'Pas encore publiée'}</small><div><label class="switch" style="display:inline-flex"><input type="checkbox" data-ad="${k}" data-k="active"${it.active !== false ? ' checked' : ''}><i></i><span>Active</span></label> <button class="btn ghost sm" data-a="adNow" data-id="${esc(it.id || '')}">📤 Publier maintenant</button> <button class="btn ghost sm" data-a="adDel" data-k="${k}">🗑️</button></div></div></div>`).join('') || '<div class="empty">Aucune pub. Ajoute un premier visuel.</div>'}
+    <div class="actions"><button class="btn ghost" data-a="adAdd">+ Ajouter une pub</button><button class="btn" data-a="adSave">Enregistrer</button></div></div>
+  <div class="card"><h2>⭐ Menu du jour ${dl.enabled ? '<span class="pill on">Actif</span>' : '<span class="pill off">Arrêté</span>'}</h2>
+    ${t ? `<div class="list-row" style="grid-template-columns:auto minmax(0,1fr);margin-bottom:14px"><span style="font-size:26px">⭐</span><div><b>Aujourd'hui : ${esc(t.name)}</b> à <b>${money(t.price)}</b> ${t.price < t.orig ? `<s class="muted">${money(t.orig)}</s>` : ''}</div></div>` : ''}
+    <div class="grid g4">${F('Salon', chSel('dj_ch', dl.channel || null, { none: '— Choisir —' }))}${F('Publié chaque jour à', `<select id="dj_h">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${(dl.hour ?? 11) === h ? ' selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`)}${F('Réduction (%)', I('dj_d', dl.discount ?? 20, 'type="number" min="0" max="100"'))}${F('Ou prix fixe', I('dj_f', dl.fixedPrice ?? '', 'type="number" min="0" step="any" placeholder="—"'), 'Vide = la réduction')}</div><div style="height:12px"></div>
+    <div class="grid g2">${F('Rôle mentionné', roleSel('dj_r', dl.ping || null, { none: '— Personne —' }))}<div style="align-self:end">${SW('dj_on', !!dl.enabled, 'Publier automatiquement chaque jour')}</div></div>
+    <h3 style="font-size:14px;margin:14px 0 6px">Plats en rotation <small class="muted">(aucun coché = toute la carte)</small></h3>
+    <div class="chips">${menu.map((m) => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="dj_it" value="${esc(m.id)}"${(dl.items || []).includes(m.id) ? ' checked' : ''} style="width:auto;margin-right:6px">${esc(m.name)} <span class="muted">${money(m.price)}</span></label>`).join('') || '<span class="muted">La carte est vide.</span>'}</div>
+    <div class="actions"><select id="dj_now" style="max-width:240px"><option value="">Plat suivant de la rotation</option>${menu.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button class="btn ghost" data-a="djNow">📤 Publier maintenant</button><button class="btn" data-a="djSave">Enregistrer</button></div></div>`;
+};
+const adKeep = () => {};
+ACT.adAdd = () => { S.ads.push({ id: '', title: C().brand.name, text: '', image: '', active: true }); render(); };
+ACT.adDel = (b) => { S.ads.splice(+b.dataset.k, 1); render(); };
+const adPayload = () => ({ enabled: ck('ad_on'), channel: v('ad_ch'), everyMin: v('ad_ev'), onlyOpen: ck('ad_open'), deletePrev: ck('ad_del'), items: S.ads });
+ACT.adSave = async () => { await act('rp-ads-save', adPayload()); S.ads = null; render(); };
+ACT.adNow = async (b) => { await act('rp-ads-save', adPayload(), { reload: false }); S.ads = null; await act('rp-ad-now', { id: b.dataset.id }); };
+const djPayload = () => ({ enabled: ck('dj_on'), channel: v('dj_ch'), hour: v('dj_h'), discount: v('dj_d'), fixedPrice: v('dj_f'), ping: v('dj_r'), items: [...document.querySelectorAll('.dj_it:checked')].map((x) => x.value) });
+ACT.djSave = () => act('rp-daily-save', djPayload());
+ACT.djNow = async () => { if (!v('dj_ch')) throw new Error('Choisis le salon.'); await act('rp-daily-save', djPayload(), { reload: false }); return act('rp-daily-now', { itemId: v('dj_now') }); };
+
 /* --- Giveaways --- */
 const GWL = () => C().giveaways?.list || [];
 const fmtLeft = (t) => { let s = Math.max(0, Math.round((t - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return d ? `${d} j ${h} h` : h ? `${h} h ${m} min` : `${m} min`; };
@@ -1666,6 +1838,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.cat !== undefined) S.edit.cats[+t.dataset.cat][t.dataset.k] = t.value || (t.dataset.k.endsWith("Id") ? null : "");
   if (t.dataset.item !== undefined) S.edit.items[+t.dataset.item][t.dataset.k] = t.value;
+  if (t.dataset.ad !== undefined && S.ads?.[+t.dataset.ad]) S.ads[+t.dataset.ad][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
   if (t.dataset.stk !== undefined) S.stk[+t.dataset.stk][t.dataset.k] = t.value;
   if (t.dataset.pol !== undefined) S.po.lines[+t.dataset.pol][t.dataset.k] = t.value;
   if (t.dataset.regl !== undefined) S.regl[+t.dataset.regl][t.dataset.k] = t.value;

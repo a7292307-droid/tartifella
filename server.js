@@ -91,7 +91,7 @@ async function roleOf(discordId) {
   return a ? a.role : null;
 }
 // ---------- Droits par page ----------
-const PAGES = ["support", "identite", "salons", "accueil", "tickets", "carte", "employes", "paie", "quotas", "recrutement", "factures", "blanchiment", "infos", "giveaways", "annonces", "ouverture", "rolemenu", "planning", "commandes"];
+const PAGES = ["support", "identite", "salons", "accueil", "tickets", "carte", "employes", "paie", "quotas", "recrutement", "factures", "blanchiment", "infos", "giveaways", "annonces", "ouverture", "rolemenu", "planning", "commandes", "compta", "partenaires", "evenements", "pubs"];
 async function pagesOf(discordId) {
   if (!discordId || ADMIN_IDS.includes(discordId)) return null; // null = tout
   const a = (await readStore()).accounts.find((x) => x.discordId === discordId);
@@ -102,7 +102,7 @@ const ACTION_PAGES = [
   [/^ticket-(reply|messages|close)$/, ["support", "tickets"]], [/^ticket-/, ["tickets"]],
   [/^(dossier-|warn-|recover$|emp-)/, ["employes"]], [/^pay-preview$/, ["paie", "employes"]], [/^(pay-|payslip-)/, ["paie"]],
   [/^quota-/, ["quotas"]], [/^recruit-/, ["recrutement"]], [/^invoice-/, ["factures"]], [/^laundry-/, ["blanchiment"]],
-  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^plan-/, ["planning"]], [/^abs-/, ["planning", "employes"]], [/^note-/, ["employes"]], [/^banners-refresh$/, ["identite"]], [/^eotw-/, ["paie"]], [/^(shop-|loyalty-)/, ["commandes"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
+  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^plan-/, ["planning"]], [/^abs-/, ["planning", "employes"]], [/^note-/, ["employes"]], [/^banners-refresh$/, ["identite"]], [/^rp-(contract|badge|resign)/, ["employes"]], [/^rp-prime/, ["paie", "employes"]], [/^rp-(compta|entry|bilan|tax)/, ["compta"]], [/^rp-(partner|b2b)/, ["partenaires"]], [/^rp-event/, ["evenements"]], [/^rp-(ads|ad-|daily)/, ["pubs"]], [/^eotw-/, ["paie"]], [/^(shop-|loyalty-)/, ["commandes"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
   [/^rolemenu$/, ["rolemenu"]], [/^menu-/, ["carte"]], [/^welcome-/, ["accueil"]], [/^refresh$/, null]
 ];
 const KEY_PAGES = { brand: "identite", welcome: "accueil", goodbye: "accueil", laundry: "blanchiment", menu: "carte", pay: "paie", quota: "quotas", tickets: "tickets", recruitment: "recrutement" };
@@ -278,15 +278,15 @@ app.put("/api/guild/:id", wrap(async (req, res) => {
   res.json({ ok: true, warnings: r.warnings || [] });
 }));
 
-const LABEL = { "ticket-reply": "Réponse à un ticket", "ticket-close": "Ticket fermé", "dossier-create": "Dossier employé créé", "dossier-edit": "Données RP modifiées", "dossier-grade": "Grade changé", "dossier-id": "Carte d'identité validée/refusée", "dossier-depart": "Départ d'un employé", "pay-send": "Fiches de paie envoyées", "pay-paid": "Paie marquée payée", "laundry-collect": "Blanchiment récupéré", "quota-reset": "Quotas remis à zéro", recover: "Récupération depuis Discord" };
+const LABEL = { "rp-contract-send": "Contrat envoyé", "rp-badge": "Badge publié", "rp-badge-all": "Badges publiés", "rp-resign-decide": "Démission traitée", "rp-prime-add": "Prime donnée", "rp-prime-del": "Prime supprimée", "rp-entry-add": "Opération de compta", "rp-entry-del": "Opération de compta supprimée", "rp-tax-paid": "Taxe payée", "rp-compta-settings": "Réglages compta", "rp-partner-save": "Partenaire enregistré", "rp-partner-del": "Partenaire supprimé", "rp-b2b-create": "Facture partenaire créée", "rp-b2b-paid": "Facture partenaire payée", "rp-event-create": "Événement publié", "rp-event-cancel": "Événement annulé", "rp-event-del": "Événement supprimé", "rp-ads-save": "Pubs modifiées", "rp-ad-now": "Pub publiée", "rp-daily-save": "Menu du jour modifié", "rp-daily-now": "Menu du jour publié", "ticket-reply": "Réponse à un ticket", "ticket-close": "Ticket fermé", "dossier-create": "Dossier employé créé", "dossier-edit": "Données RP modifiées", "dossier-grade": "Grade changé", "dossier-id": "Carte d'identité validée/refusée", "dossier-depart": "Départ d'un employé", "pay-send": "Fiches de paie envoyées", "pay-paid": "Paie marquée payée", "laundry-collect": "Blanchiment récupéré", "quota-reset": "Quotas remis à zéro", recover: "Récupération depuis Discord" };
 app.post("/api/guild/:id/action", wrap(async (req, res) => {
   if (!/^\d{15,22}$/.test(req.params.id)) throw fail("Serveur invalide.");
   const { type, ...payload } = req.body || {};
-  if (!/^[a-z-]{3,30}$/.test(String(type)) || type === "update") throw fail("Action inconnue.");
+  if (!/^[a-z0-9-]{3,40}$/.test(String(type)) || type === "update") throw fail("Action inconnue.");
   const need = ACTION_PAGES.find(([re]) => re.test(type));
   if (!canDo(req.user.pages, need ? need[1] : PAGES)) throw fail("Tu n'as pas accès à cette page.", 403);
   const r = await askBot(req.params.id, type, { ...payload, by: req.user.name });
-  if (!/^(refresh|ticket-messages|pay-preview|payslip-preview)$/.test(type)) journal(req.user, LABEL[type] || "Action : " + type);
+  if (!/^(refresh|ticket-messages|pay-preview|payslip-preview|rp-compta-preview|rp-.*-image|po-image)$/.test(type)) journal(req.user, LABEL[type] || "Action : " + type);
   res.json({ ok: true, ...r });
 }));
 
