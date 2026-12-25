@@ -102,7 +102,7 @@ const ACTION_PAGES = [
   [/^ticket-(reply|messages|close)$/, ["support", "tickets"]], [/^ticket-/, ["tickets"]],
   [/^(dossier-|warn-|recover$|emp-)/, ["employes"]], [/^pay-preview$/, ["paie", "employes"]], [/^(pay-|payslip-)/, ["paie"]],
   [/^quota-/, ["quotas"]], [/^recruit-/, ["recrutement"]], [/^invoice-/, ["factures"]], [/^laundry-/, ["blanchiment"]],
-  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^plan-/, ["planning"]], [/^(abs-|note-)/, ["employes"]], [/^eotw-/, ["paie"]], [/^(shop-|loyalty-)/, ["commandes"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
+  [/^info-/, ["infos"]], [/^giveaway-/, ["giveaways"]], [/^plan-/, ["planning"]], [/^abs-/, ["planning", "employes"]], [/^note-/, ["employes"]], [/^banners-refresh$/, ["identite"]], [/^eotw-/, ["paie"]], [/^(shop-|loyalty-)/, ["commandes"]], [/^annonce$/, ["annonces"]], [/^banner-preview$/, ["identite", "annonces", "infos"]], [/^ouverture$/, ["ouverture"]],
   [/^rolemenu$/, ["rolemenu"]], [/^menu-/, ["carte"]], [/^welcome-/, ["accueil"]], [/^refresh$/, null]
 ];
 const KEY_PAGES = { brand: "identite", welcome: "accueil", goodbye: "accueil", laundry: "blanchiment", menu: "carte", pay: "paie", quota: "quotas", tickets: "tickets", recruitment: "recrutement" };

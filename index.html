@@ -416,7 +416,7 @@ const varsBar = (target) => `<div class="vars muted" style="font-size:12px">Vari
 const NAV = [
   ["", [["dashboard", "📊", "Tableau de bord"], ["support", "💬", "Tickets ouverts"]]],
   ["Configuration", [["identite", "🎨", "Identité & bannières"], ["salons", "📍", "Salons & rôles"], ["accueil", "👋", "Accueil & départ"], ["tickets", "🎫", "Tickets"], ["carte", "🍽️", "La carte"]]],
-  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["planning", "📅", "Planning"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["recrutement", "💼", "Recrutement"]]],
+  ["Équipe", [["employes", "🪪", "Employés & dossiers"], ["planning", "📅", "Planning absences"], ["paie", "💶", "Paie & grades"], ["quotas", "📈", "Quotas"], ["recrutement", "💼", "Recrutement"]]],
   ["Services", [["commandes", "🛒", "Commandes clients"], ["factures", "🧾", "Factures"], ["blanchiment", "💸", "Blanchiment"]]],
   ["Publier", [["giveaways", "🎁", "Giveaways"], ["infos", "📜", "Grille, radio & règlement"], ["annonces", "📢", "Annonce"], ["ouverture", "🟢", "Ouverture / fermeture"], ["rolemenu", "🎭", "Menu de rôles"]]],
 ];
@@ -524,6 +524,9 @@ PAGE.identite = () => {
     ${F("Image de fond des bannières (lien)", I("b_banner", b.banner || "", 'placeholder="https://…/fond.jpg"'), "Remplace le décor pour toutes les bannières. Vide = décor du thème.")}<div style="height:14px"></div>
     ${F("Thème des bannières", `<select id="b_theme"><option value="montagne"${b.theme !== "simple" ? " selected" : ""}>🏔️ Montagne (chalet, tartiflette, neige)</option><option value="simple"${b.theme === "simple" ? " selected" : ""}>🔷 Simple (dégradé bleu)</option></select>`)}
     <div class="actions"><button class="btn" data-a="saveBrand">Enregistrer</button></div>
+    <hr><h3 style="font-size:15px;margin:0 0 6px">🔄 Bannières déjà postées sur Discord</h3>
+    <p class="muted" style="margin:0 0 10px">Le bot refait toutes les bannières déjà publiées (tickets, recrutement, paie, blanchiment, règlement, grille, radio, annonces…) avec le style actuel. C'est automatique quand tu changes le nom, le slogan, le logo ou le fond ; ce bouton sert à le forcer.${C().bannerSync?.at ? ` Dernière mise à jour : ${new Date(C().bannerSync.at).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })} (${C().bannerSync.count || 0} bannière(s)).` : ''}</p>
+    <div class="actions" style="justify-content:flex-start"><button class="btn ghost" data-a="bannersRefresh">🔄 Mettre à jour toutes les bannières</button></div>
   </div>
   <div class="sticky"><div class="card"><h2>👀 Aperçu</h2><p class="muted">Le vrai rendu de la bannière est dessiné par le bot.</p>
     <div class="grid g2"><input id="pv_title" placeholder="Titre de test" value="Bienvenue chez ${esc(b.name)}"><input id="pv_sub" placeholder="Sous-titre" value="${esc(b.slogan)}"></div>
@@ -1004,7 +1007,6 @@ PAGE.employes = () => {
       <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="dosRehire" data-u="${uid}">🔄 Réembaucher</button> <button class="btn ghost sm" data-a="dosEdit" data-u="${uid}">✏️ Données RP</button></td></tr>`;
     }).join('')}</table></div><p class="muted" style="margin-top:10px">Les dossiers sont gardés (historique, fiches de paie). « 🔄 Réembaucher » lui rend son dossier (même salon, même historique), ses accès et ses rôles. Sur Discord : <code>/reembaucher</code>.</p>` : '<div class="empty" style="margin-top:14px">Personne pour l\'instant.</div>'}
   </details>
-  ${absCard()}
   ${warnCard()}
   <div class="card"><div class="row" style="justify-content:space-between"><h2>📈 Propositions de montée en grade</h2><button class="btn ghost sm" data-a="propLoad">🔄 Recalculer</button></div>
     <p class="muted">Calculées sur la semaine en cours d'après les critères de chaque grade (page <a href="#paie" data-go="paie">Paie & grades</a> : % du quota ou nombre de semaines au quota). Valide-les une par une : rôles, dossier et site sont mis à jour tout de suite.</p>
@@ -1310,6 +1312,7 @@ function absCard() {
     <hr><div class="grid g4">${F('Ajouter pour', memSel('ab_u', emps))}${F('Du', I('ab_from', '', 'type="date"'))}${F('Au', I('ab_to', '', 'type="date"'))}${F('Raison', I('ab_r', '', 'maxlength="300" placeholder="Congés, malade…"'))}</div>
     <div class="actions"><button class="btn ghost" data-a="absAdd">➕ Enregistrer une absence (validée)</button></div></div>`;
 }
+ACT.bannersRefresh = async (b) => { b.disabled = true; b.textContent = '⏳ Mise à jour en cours… (peut prendre 1 à 2 min)'; try { await act('banners-refresh', {}); } finally { b.disabled = false; } };
 ACT.absOk = (b) => act('abs-decide', { id: b.dataset.id, ok: true });
 ACT.absNo = (b) => act('abs-decide', { id: b.dataset.id, ok: false });
 ACT.absDel = (b) => { if (confirm('Supprimer cette absence ?')) return act('abs-del', { id: b.dataset.id }); };
@@ -1384,37 +1387,40 @@ ACT.poImg = async (b) => { el('poview').innerHTML = '<div class="loading" style=
 const hmT = (t) => new Date(t).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
 PAGE.planning = () => {
   const P = C().planning || {}, now = Date.now();
-  const slots = (P.slots || []).filter((x) => x.end > now - 36e5).sort((a, b) => a.start - b.start);
+  const list = ABS().filter((a) => a.status === 'ok' && a.to >= now - 864e5);
+  const pend = ABS().filter((a) => a.status === 'pending');
+  const DAYS = 28, d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const start = d0.getTime() - ((d0.getDay() + 6) % 7) * 864e5 + (S.plWeek || 0) * 7 * 864e5;
+  const days = Array.from({ length: DAYS }, (_, k) => start + k * 864e5);
+  const uids = [...new Set(list.concat(pend).map((a) => a.uid))].sort((a, b) => String(C().dossiers.list[a]?.nom || memName(a)).localeCompare(C().dossiers.list[b]?.nom || memName(b)));
+  const cell = (uid, t) => {
+    const end = t + 864e5 - 1;
+    const hit = (st) => ABS().find((x) => x.uid === uid && x.status === st && x.from <= end && x.to >= t);
+    const a = hit('ok') || hit('pending');
+    const wk = new Date(t).getDay() === 1 ? 'border-left:2px solid var(--line2,#3a2a1a);' : '';
+    const today = t === d0.getTime() ? 'outline:2px solid #fbbf24;outline-offset:-2px;' : '';
+    return `<td title="${a ? esc((a.status === 'pending' ? 'En attente — ' : '') + (a.reason || 'Absent')) : ''}" style="padding:0;${wk}${today}"><div style="height:30px;${a ? (a.status === 'ok' ? 'background:linear-gradient(180deg,#f59e0b,#b45309);' : 'background:repeating-linear-gradient(45deg,rgba(251,191,36,.35) 0 5px,transparent 5px 10px);') : ''}"></div></td>`;
+  };
+  const head2 = days.map((t) => { const d = new Date(t); return `<th style="padding:6px 2px;text-align:center;min-width:30px;${d.getDay() === 1 ? 'border-left:2px solid var(--line2,#3a2a1a);' : ''}${t === d0.getTime() ? 'color:#fbbf24;' : ''}"><small>${'DLMMJVS'[d.getDay()]}</small><br>${d.getDate()}</th>`; }).join('');
   const emps = S.d.members.filter((m) => C().dossiers.list[m.id]?.status === 'employe' || m.employee);
-  const days = {}; for (const x of slots) { const k = new Date(x.start).toLocaleDateString('fr-BE', { weekday: 'long', day: '2-digit', month: 'long' }); (days[k] ||= []).push(x); }
-  const today = new Date(); const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  const absOn = (uid, x) => (C().absences?.list || []).some((a) => a.uid === uid && a.status === 'ok' && a.from <= x.end && a.to >= x.start);
-  return head('📅 Planning des services', 'Crée les créneaux, inscris les employés (ou laisse-les s\'inscrire depuis Discord avec le bouton), et le bot leur envoie un rappel avant le service.') + `
-  <div class="split"><div class="card"><h2>➕ Nouveau créneau</h2>
-    <div class="grid g3">${F('Jour', I('pl_d', S.pl?.d || iso(today), 'type="date"'))}${F('Début', I('pl_s', S.pl?.s || '18:00', 'type="time"'))}${F('Fin', I('pl_e', S.pl?.e || '22:00', 'type="time"'))}</div><div style="height:12px"></div>
-    <div class="grid g2">${F('Nom (optionnel)', I('pl_l', S.pl?.l || '', 'maxlength="60" placeholder="Service du soir, Livraisons…"'))}${F('Places max', I('pl_m', S.pl?.m || 0, 'type="number" min="0"'), '0 = illimité')}</div>
-    <div class="row" style="margin-top:12px"><label class="switch" style="font-weight:500"><input type="checkbox" id="pl_rep"><i></i><span>Répéter les 6 jours suivants</span></label></div>
-    <div class="actions"><button class="btn" data-a="plAdd">Ajouter</button></div></div>
-  <div class="card"><h2>📤 Publication & rappels</h2><p class="muted">Le planning est publié (et épinglé) dans un salon, avec un bouton « 🙋 M'inscrire ». Il se met à jour tout seul.</p>
-    <div class="grid g2">${F('Salon', chSel('pl_ch', P.c || P.channel || null, { none: '— Choisir —' }))}${F('Rappel avant le service (minutes)', I('pl_r', P.remindMin ?? 60, 'type="number" min="5" max="1440"'))}</div>
-    <div class="actions"><button class="btn ghost" data-a="plSet">Enregistrer</button><button class="btn" data-a="plPub">📤 ${P.c ? 'Mettre à jour' : 'Publier'}</button></div></div></div>
-  ${Object.keys(days).length ? Object.entries(days).map(([d, arr]) => `<div class="card"><h2 style="text-transform:capitalize">📆 ${esc(d)}</h2>${arr.map((x) => `<div class="list-row" style="grid-template-columns:150px minmax(0,1fr) auto;align-items:center">
-      <div><b style="font-size:17px">${hmT(x.start)} – ${hmT(x.end)}</b><br><small class="muted">${esc(x.label || 'Service')} · ${x.users.length}${x.max ? '/' + x.max : ''} inscrit(s)</small></div>
-      <div class="chips" style="margin:0">${x.users.map((u) => `<span class="chip">${esc(C().dossiers.list[u]?.nom || memName(u))}${absOn(u, x) ? ' <span title="Absence validée">📅</span>' : ''}<button data-a="plRm" data-id="${x.id}" data-u="${u}">✖</button></span>`).join('') || '<span class="muted">Personne</span>'}
-        <select data-pladd="${x.id}" style="width:auto;min-width:170px;padding:4px 8px"><option value="">+ Inscrire…</option>${emps.filter((m) => !x.users.includes(m.id)).map((m) => `<option value="${m.id}">${esc(C().dossiers.list[m.id]?.nom || m.name)}</option>`).join('')}</select></div>
-      <button class="btn ghost sm" data-a="plDel" data-id="${x.id}">🗑️</button></div>`).join('')}</div>`).join('') : '<div class="card"><div class="empty">Aucun créneau à venir. Ajoute-en un au-dessus.</div></div>'}`;
+  const fmtR = (t) => new Date(t).toLocaleDateString('fr-BE', { day: '2-digit', month: 'long' });
+  return head('📅 Planning des absences', 'Qui est absent et quand. Les employés demandent leur absence avec le bouton sur leur fiche ou sur le planning publié ; tu valides ici ou sur Discord. Une absence validée = pas d\'avertissement « quota non atteint » cette semaine-là.') + `
+  <div class="grid g3" style="margin-bottom:18px">${stat('🔴', list.filter((a) => a.from <= now && a.to >= now).length, 'absent(s) aujourd\'hui')}${stat('🗓️', list.filter((a) => a.from > now).length, 'absence(s) à venir')}${stat('⏳', pend.length, 'demande(s) à valider')}</div>
+  ${pend.length ? `<div class="card"><h2>⏳ Demandes à valider</h2><div class="tw"><table><tr><th>Employé</th><th>Dates</th><th>Raison</th><th></th></tr>${pend.map((a) => `<tr><td><b>${esc(C().dossiers.list[a.uid]?.nom || memName(a.uid))}</b></td><td>${dstr(a.from)} → ${dstr(a.to)}</td><td>${esc(a.reason || '—')}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="absOk" data-id="${a.id}">✅ Valider</button> <button class="btn ghost sm" data-a="absNo" data-id="${a.id}">Refuser</button></td></tr>`).join('')}</table></div></div>` : ''}
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>🗓️ Calendrier — ${fmtR(days[0])} au ${fmtR(days[DAYS - 1])}</h2><div class="row" style="gap:6px"><button class="btn ghost sm" data-a="plWeek" data-d="-1">◀</button><button class="btn ghost sm" data-a="plWeek" data-d="0">Aujourd'hui</button><button class="btn ghost sm" data-a="plWeek" data-d="1">▶</button></div></div>
+    ${uids.length ? `<div class="tw"><table style="table-layout:fixed;min-width:${170 + DAYS * 32}px"><colgroup><col style="width:170px">${days.map(() => '<col>').join('')}</colgroup><tr><th>Employé</th>${head2}</tr>${uids.map((u) => `<tr><td><b>${esc(C().dossiers.list[u]?.nom || memName(u))}</b></td>${days.map((t) => cell(u, t)).join('')}</tr>`).join('')}</table></div>
+    <p class="muted" style="margin-top:10px"><span style="display:inline-block;width:14px;height:10px;background:#f59e0b;border-radius:3px"></span> Absence validée &nbsp; <span style="display:inline-block;width:14px;height:10px;background:repeating-linear-gradient(45deg,rgba(251,191,36,.5) 0 3px,transparent 3px 6px);border-radius:3px"></span> En attente</p>` : '<div class="empty">Aucune absence prévue. ✅</div>'}</div>
+  <div class="split"><div class="card"><h2>📋 Absences validées</h2>${list.length ? `<div class="tw"><table><tr><th>Employé</th><th>Dates</th><th>Raison</th><th></th></tr>${list.sort((a, b) => a.from - b.from).map((a) => `<tr><td><b>${esc(C().dossiers.list[a.uid]?.nom || memName(a.uid))}</b>${a.from <= now ? ' <span class="pill off">Absent</span>' : ''}</td><td style="white-space:nowrap">${dstr(a.from)} → ${dstr(a.to)}</td><td>${esc(a.reason || '—')}</td><td><button class="btn ghost sm" data-a="absDel" data-id="${a.id}" title="Supprimer">🗑️</button></td></tr>`).join('')}</table></div>` : '<div class="empty">Rien pour le moment.</div>'}
+    <hr><h3 style="font-size:15px;margin:0 0 10px">➕ Ajouter une absence (déjà validée)</h3>
+    <div class="grid g2">${F('Employé', memSel('ab_u', emps))}${F('Raison', I('ab_r', '', 'maxlength="300" placeholder="Congés, malade…"'))}</div><div style="height:12px"></div>
+    <div class="grid g2">${F('Du', I('ab_from', '', 'type="date"'))}${F('Au', I('ab_to', '', 'type="date"'))}</div>
+    <div class="actions"><button class="btn" data-a="absAdd">Enregistrer</button></div></div>
+  <div class="card"><h2>📤 Publier sur Discord</h2><p class="muted">Le planning des absences est publié (et épinglé) dans un salon avec un bouton « 📅 Demander une absence ». Il se met à jour tout seul à chaque validation, suppression, et quand une absence commence ou se termine.</p>
+    ${F('Salon', chSel('pl_ch', P.c || P.channel || null, { none: '— Choisir —' }))}
+    <div class="actions"><button class="btn" data-a="plPub">📤 ${P.c ? 'Mettre à jour' : 'Publier'}</button></div></div></div>`;
 };
-const plSlot = (id) => (C().planning?.slots || []).find((x) => x.id === id);
-ACT.plAdd = async () => {
-  S.pl = { d: v('pl_d'), s: v('pl_s'), e: v('pl_e'), l: v('pl_l'), m: v('pl_m') };
-  const base = new Date(S.pl.d + 'T' + S.pl.s).getTime(); let end = new Date(S.pl.d + 'T' + S.pl.e).getTime(); if (end <= base) end += 864e5;
-  const n = ck('pl_rep') ? 7 : 1;
-  for (let k = 0; k < n; k++) await act('plan-save-slot', { start: base + k * 864e5, end: end + k * 864e5, label: S.pl.l, max: S.pl.m }, { reload: k === n - 1 });
-};
-ACT.plDel = (b) => { if (confirm('Supprimer ce créneau ?')) return act('plan-del-slot', { id: b.dataset.id }); };
-ACT.plRm = (b) => { const x = plSlot(b.dataset.id); return act('plan-save-slot', { ...x, users: x.users.filter((u) => u !== b.dataset.u) }); };
-ACT.plSet = () => act('plan-settings', { channel: v('pl_ch'), remindMin: v('pl_r') });
-ACT.plPub = async () => { if (!v('pl_ch')) throw new Error('Choisis le salon.'); await act('plan-settings', { channel: v('pl_ch'), remindMin: v('pl_r') }, { reload: false }); return act('plan-publish', { channel: v('pl_ch') }); };
+ACT.plWeek = (b) => { const d = +b.dataset.d; S.plWeek = d ? (S.plWeek || 0) + d : 0; render(); };
+ACT.plPub = async () => { if (!v('pl_ch')) throw new Error('Choisis le salon.'); await act('plan-settings', { channel: v('pl_ch') }, { reload: false }); return act('plan-publish', { channel: v('pl_ch') }); };
 
 /* ===================== Commandes clients ===================== */
 const OST = { new: ['🆕 Nouvelle', ''], taken: ['👨‍🍳 En préparation', ''], delivered: ['✅ Livrée', 'on'], cancelled: ['❌ Annulée', 'off'] };
@@ -1676,7 +1682,6 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", async (e) => {
   const t = e.target;
   if (t.id === "guildSel") { S.gid = t.value; try { localStorage.setItem("tf_gid", S.gid); } catch {} $("#main").innerHTML = '<div class="loading">Chargement…</div>'; try { await load(); go(S.page); } catch (err) { toast(err.message, "err"); } return; }
-  if (t.dataset.pladd) { if (t.value) { const x = plSlot(t.dataset.pladd); try { await act('plan-save-slot', { ...x, users: [...x.users, t.value] }); } catch (err) { toast(err.message, true); } } return; }
   if (t.dataset.madd) { if (t.value) { S.multi[t.dataset.madd].vals.push(t.value); drawMulti(t.dataset.madd); } return S.live?.(); }
   if (t.dataset.mod) {
     const [sec, key] = t.dataset.mod.split(".");
